@@ -81,3 +81,6 @@ docs/preliminary/build/
 # Python 字节码
 __pycache__/
 *.pyc
+
+# 录屏中间产物
+docs/demo/raw-full/
