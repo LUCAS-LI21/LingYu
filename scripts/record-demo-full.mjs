@@ -19,15 +19,29 @@ const RAW = join(OUT, 'raw-full')
 
 const captions = []
 let startedAt = 0
+let pageRef = null
+let currentCaption = ''
+
+/** 字幕同时写进页面：Playwright 录的是页面像素，这样字幕才会出现在成片里。 */
 function mark(text) {
   const now = Date.now() - startedAt
   const last = captions[captions.length - 1]
-  // 相邻字幕过近会互相覆盖：用后一条替换前一条，而不是叠在一起
   if (last && now - last.ms < 900) {
     last.text = text
-    return
+  } else {
+    captions.push({ ms: now, text })
   }
-  captions.push({ ms: now, text })
+  currentCaption = text
+  if (!pageRef) return
+  pageRef
+    .evaluate((t) => {
+      try {
+        localStorage.setItem('demo-caption', t)
+      } catch {}
+      const el = document.getElementById('demo-caption')
+      if (el) el.textContent = t
+    }, text)
+    .catch(() => {})
 }
 
 function srtTime(ms) {
@@ -38,16 +52,26 @@ function srtTime(ms) {
   return `${h}:${m}:${s},${f}`
 }
 
+function vttTime(ms) {
+  return srtTime(ms).replace(',', '.')
+}
+
 function writeSubtitles(durationMs, name) {
-  const lines = []
-  captions.forEach((cap, i) => {
+  const cues = captions.map((cap, i) => {
     const next = captions[i + 1]?.ms ?? durationMs
-    lines.push(String(i + 1))
-    lines.push(`${srtTime(cap.ms)} --> ${srtTime(Math.max(cap.ms + 600, next - 120))}`)
-    lines.push(cap.text)
-    lines.push('')
+    return { start: cap.ms, end: Math.max(cap.ms + 600, next - 120), text: cap.text }
   })
-  writeFileSync(join(OUT, `${name}.srt`), lines.join('\n'), 'utf8')
+  const srt = []
+  cues.forEach((c, i) => {
+    srt.push(String(i + 1), `${srtTime(c.start)} --> ${srtTime(c.end)}`, c.text, '')
+  })
+  writeFileSync(join(OUT, `${name}.srt`), srt.join('\n'), 'utf8')
+
+  const vtt = ['WEBVTT', '']
+  cues.forEach((c, i) => {
+    vtt.push(String(i + 1), `${vttTime(c.start)} --> ${vttTime(c.end)}`, c.text, '')
+  })
+  writeFileSync(join(OUT, `${name}.vtt`), vtt.join('\n'), 'utf8')
 }
 
 function writePlayer(durationMs, name, title) {
@@ -62,7 +86,7 @@ function writePlayer(durationMs, name, title) {
 video{width:100%;max-width:1100px;border-radius:12px;background:#000}
 table{border-collapse:collapse;margin-top:16px;font-size:13px}td{padding:4px 10px;border-bottom:1px solid #1e293b;color:#cbd5e1}
 h1{font-size:18px}</style></head><body><h1>${title}（约 ${Math.round(durationMs / 1000)} 秒）</h1>
-<video controls src="${name}.webm"><track kind="subtitles" src="${name}.srt" default></video>
+<video controls src="${name}.webm"><track kind="subtitles" src="${name}.vtt" default></video>
 <table>${rows}</table></body></html>`,
     'utf8',
   )
@@ -77,7 +101,45 @@ async function main() {
     viewport: { width: 1280, height: 720 },
     recordVideo: { dir: RAW, size: { width: 1280, height: 720 } },
   })
+
+  // 每个页面自动创建字幕层，并从 localStorage 同步当前字幕
+  await context.addInitScript(() => {
+    const ensure = () => {
+      if (!document.body) return
+      let el = document.getElementById('demo-caption')
+      if (!el) {
+        el = document.createElement('div')
+        el.id = 'demo-caption'
+        el.style.cssText =
+          'position:fixed;left:50%;bottom:36px;transform:translateX(-50%);max-width:82%;' +
+          'padding:10px 18px;border-radius:8px;background:rgba(15,23,42,.88);color:#fff;' +
+          'font:600 24px/1.45 system-ui,"Microsoft YaHei",sans-serif;text-align:center;' +
+          'z-index:2147483647;pointer-events:none;box-shadow:0 4px 16px rgba(0,0,0,.35)'
+        document.body.appendChild(el)
+      }
+      let text = ''
+      try {
+        text = localStorage.getItem('demo-caption') || ''
+      } catch {}
+      if (el.textContent !== text) el.textContent = text
+    }
+    setInterval(ensure, 250)
+  })
+
   const page = await context.newPage()
+  pageRef = page
+
+  const navigate = async (url, opts) => {
+    await page.goto(url, opts)
+    await page
+      .evaluate((t) => {
+        try {
+          localStorage.setItem('demo-caption', t)
+        } catch {}
+      }, currentCaption)
+      .catch(() => {})
+  }
+
   const video = page.video()
   const wait = (ms) => page.waitForTimeout(ms)
   const shot = async (n) => page.screenshot({ path: join(OUT, `${n}.png`) })
@@ -85,7 +147,7 @@ async function main() {
 
   // ---------- 1. 开场 ----------
   mark('邻域 POI · 以小区和银行为基线的智慧数据洞察与服务平台')
-  await page.goto(`${BASE}/?intro=1`, { waitUntil: 'domcontentloaded', timeout: 60000 })
+  await navigate(`${BASE}/?intro=1`, { waitUntil: 'domcontentloaded', timeout: 60000 })
   await wait(8500)
   mark('开场动画：从全球数据到深圳本地')
   await shot('full-01-intro')
@@ -141,7 +203,7 @@ async function main() {
 
   // ---------- 4. 列表：完整度排序 + 品牌轮转 + 筛选 ----------
   mark('列表：默认按数据完整度排序，品牌轮转不霸屏')
-  await page.goto(`${BASE}/list`, { waitUntil: 'domcontentloaded' })
+  await navigate(`${BASE}/list`, { waitUntil: 'domcontentloaded' })
   await wait(5000)
   await shot('full-06-list')
   const selects = page.locator('select')
@@ -163,7 +225,7 @@ async function main() {
 
   // ---------- 5. 洞察 ----------
   mark('数据洞察：区域分布 / 品牌 / 均价 / 大家都在搜')
-  await page.goto(`${BASE}/stats`, { waitUntil: 'domcontentloaded' })
+  await navigate(`${BASE}/stats`, { waitUntil: 'domcontentloaded' })
   await wait(5200)
   await shot('full-08-stats')
   await page.evaluate(() => window.scrollTo({ top: 850, behavior: 'smooth' }))
@@ -173,7 +235,7 @@ async function main() {
 
   // ---------- 6. 用户提交纠错 ----------
   mark('用户参与：提交纠错，进入审核队列')
-  await page.goto(`${BASE}/list`, { waitUntil: 'domcontentloaded' })
+  await navigate(`${BASE}/list`, { waitUntil: 'domcontentloaded' })
   await wait(3200)
   const firstCard = page.getByTestId('poi-card').first()
   let feedbackCode = ''
@@ -201,7 +263,7 @@ async function main() {
 
   // ---------- 7. 后台审核采纳 ----------
   mark('运营后台：登录后审核反馈')
-  await page.goto(`${BASE}/admin`, { waitUntil: 'domcontentloaded' })
+  await navigate(`${BASE}/admin`, { waitUntil: 'domcontentloaded' })
   await wait(2500)
   const pwd = page.locator('input[placeholder="请输入口令"]')
   if (await pwd.isVisible().catch(() => false)) {
@@ -242,7 +304,7 @@ async function main() {
   await wait(600)
 
   // ---------- 9. 收尾 ----------
-  await page.goto(`${BASE}/list`, { waitUntil: 'domcontentloaded' })
+  await navigate(`${BASE}/list`, { waitUntil: 'domcontentloaded' })
   await wait(2500)
   mark('仓库：github.com/LUCAS-LI21/LingYu · 在线体验：lucas-li21.github.io/LingYu')
   await wait(2200)
