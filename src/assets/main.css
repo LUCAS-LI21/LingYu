@@ -258,3 +258,44 @@
   background: var(--color-brand-600);
   color: #fff;
 }
+
+/* ---------------- 高德 JS API 2.0 ---------------- */
+.amap-container {
+  background: #eef1f6;
+  font-family: inherit;
+  outline: none;
+}
+
+/* 高德信息窗默认带内边距和直角，统一成与 Leaflet 气泡一致的卡片 */
+.amap-info-content {
+  padding: 0 !important;
+  border-radius: 14px;
+  overflow: hidden;
+}
+.amap-info-contentContainer {
+  border-radius: 14px;
+}
+.amap-info-close {
+  top: 9px !important;
+  right: 9px !important;
+  color: var(--color-ink-400) !important;
+  font-size: 16px !important;
+}
+.amap-info-sharp {
+  border-top-color: #fff !important;
+}
+
+/* 高德默认 logo 与版权必须保留，只调整层级避免被业务卡片挡住 */
+.amap-logo,
+.amap-copyright {
+  z-index: 500 !important;
+}
+
+.amap-marker .poi-pin {
+  cursor: pointer;
+}
+
+/* 框选时让标记透传鼠标事件，避免密集点位挡住起点 */
+.amap-container.box-mode .amap-marker {
+  pointer-events: none !important;
+}

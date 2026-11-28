@@ -12,6 +12,7 @@ export {}
 declare module 'vue' {
   export interface GlobalComponents {
     AgentPanel: typeof import('./components/admin/AgentPanel.vue')['default']
+    AmapCanvas: typeof import('./components/AmapCanvas.vue')['default']
     BankPendingPanel: typeof import('./components/admin/BankPendingPanel.vue')['default']
     CommunityPendingPanel: typeof import('./components/admin/CommunityPendingPanel.vue')['default']
     CoordinatePicker: typeof import('./components/admin/CoordinatePicker.vue')['default']
@@ -20,6 +21,7 @@ declare module 'vue' {
     FeedbackDialog: typeof import('./components/FeedbackDialog.vue')['default']
     FilterPanel: typeof import('./components/FilterPanel.vue')['default']
     LandParcelPanel: typeof import('./components/admin/LandParcelPanel.vue')['default']
+    LeafletCanvas: typeof import('./components/LeafletCanvas.vue')['default']
     MapCanvas: typeof import('./components/MapCanvas.vue')['default']
     MapIntro: typeof import('./components/MapIntro.vue')['default']
     MobileSheet: typeof import('./components/MobileSheet.vue')['default']

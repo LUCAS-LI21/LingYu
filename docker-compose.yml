@@ -93,6 +93,10 @@ services:
     build:
       context: .
       dockerfile: Dockerfile
+      args:
+        VITE_MAP_ENGINE: ${VITE_MAP_ENGINE:-amap}
+        VITE_AMAP_KEY: ${VITE_AMAP_KEY:-}
+        VITE_AMAP_SECURITY_CODE: ${VITE_AMAP_SECURITY_CODE:-}
     image: poi-intel-web:latest
     container_name: poi-web
     depends_on:

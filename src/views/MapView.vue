@@ -57,7 +57,7 @@ const mapRef = ref<InstanceType<typeof MapCanvas> | null>(null)
 type BaseMap = 'light' | 'color' | 'satellite'
 const BASE_MAP_OPTIONS: Array<{ key: BaseMap; label: string }> = [
   { key: 'light', label: '浅灰' },
-  { key: 'color', label: '彩色' },
+  { key: 'color', label: '标准' },
   { key: 'satellite', label: '卫星' },
 ]
 const BASE_MAP_KEY = 'poi-intel:basemap'
@@ -645,7 +645,10 @@ function closeDetail(): void {
           <header class="flex items-center justify-between border-b border-line px-4 py-3">
             <h2 class="text-sm font-semibold text-ink-900">查询结果</h2>
             <span class="text-[11px] text-ink-400">
-              <span class="font-medium text-ink-700">{{ visiblePois.length }}</span> 个点位
+              <span class="font-medium text-ink-700" data-testid="result-total-desktop">
+                {{ visiblePois.length }}
+              </span>
+              个点位
             </span>
           </header>
 
@@ -727,7 +730,9 @@ function closeDetail(): void {
     >
       <div class="mb-2 flex items-center justify-between">
         <span class="text-xs font-medium text-ink-700">查询结果</span>
-        <span class="text-[11px] text-ink-400">{{ visiblePois.length }} 个</span>
+        <span class="text-[11px] text-ink-400">
+          <span data-testid="result-total-mobile">{{ visiblePois.length }}</span> 个
+        </span>
       </div>
       <div class="space-y-2">
         <PoiCard

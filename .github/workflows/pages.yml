@@ -43,6 +43,10 @@ jobs:
           VITE_BASE: /LingYu/
           # 静态演示：构建时打包真实数据快照（scripts/export-demo-data.mjs 生成）
           VITE_DEMO_DATA: '1'
+          VITE_MAP_ENGINE: amap
+          # 高德「Web端(JS API)」Key；未配置 Secrets 时自动降级 Leaflet + Esri
+          VITE_AMAP_KEY: ${{ secrets.VITE_AMAP_KEY }}
+          VITE_AMAP_SECURITY_CODE: ${{ secrets.VITE_AMAP_SECURITY_CODE }}
         run: pnpm build
 
       - name: SPA fallback

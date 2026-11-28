@@ -4,10 +4,11 @@
 
 ## 技术架构
 
-- 前端：Vue 3、TypeScript、Vite、Leaflet、Tailwind CSS
+- 前端：Vue 3、TypeScript、Vite、高德 JS API 2.0（Leaflet + Esri 兜底）、Tailwind CSS
 - 后端：Spring Boot 3、MyBatis-Plus、MySQL 8
 - 小程序：微信小程序，共用后端 API
 - 部署：Docker Compose、GitHub Actions、GitHub Pages
+
 ## 运行
 
 [![Open in GitHub Codespaces](https://github.com/codespaces/badge.svg)](https://codespaces.new/LUCAS-LI21/LingYu)

@@ -1,0 +1,41 @@
+{
+  "generatedAt": "2026-11-28T22:24:53.458Z",
+  "engine": "AMap JS API 2.0",
+  "coordinateRule": "库内 WGS-84 → 渲染 GCJ-02；交互结果 GCJ-02 → WGS-84",
+  "limitMeters": 30,
+  "landmarks": [
+    {
+      "key": "civic-center",
+      "name": "市民中心",
+      "wgs": [114.05449, 22.54613],
+      "wgsSource": "Wikidata Q11059491（Civic Center）",
+      "gcj": [114.0596, 22.543407],
+      "amapPoi": [114.059614, 22.543673],
+      "distanceMeters": 29.6,
+      "pass": true,
+      "screenshot": "docs\\evidence\\map-amap\\01-civic-center.png"
+    },
+    {
+      "key": "shenzhen-north",
+      "name": "深圳北站",
+      "wgs": [114.024436, 22.612652],
+      "wgsSource": "高德官方站房 POI 反算（OSM 站台点与站房 POI 相差约 99 m，属点位定义差异）",
+      "gcj": [114.029495, 22.609865],
+      "amapPoi": [114.029506, 22.609878],
+      "distanceMeters": 1.9,
+      "pass": true,
+      "screenshot": "docs\\evidence\\map-amap\\02-shenzhen-north.png"
+    },
+    {
+      "key": "futian-station",
+      "name": "福田站",
+      "wgs": [114.05195, 22.54095],
+      "wgsSource": "Wikidata Q986721（Futian Railway Station）",
+      "gcj": [114.057056, 22.538222],
+      "amapPoi": [114.057201, 22.538136],
+      "distanceMeters": 17.7,
+      "pass": true,
+      "screenshot": "docs\\evidence\\map-amap\\03-futian-station.png"
+    }
+  ]
+}

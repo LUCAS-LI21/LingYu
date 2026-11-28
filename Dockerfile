@@ -12,7 +12,14 @@ COPY package.json pnpm-lock.yaml pnpm-workspace.yaml .npmrc ./
 RUN pnpm install --frozen-lockfile
 
 COPY . .
-RUN pnpm build
+# 前端底图 Key 只通过构建参数注入，不写入仓库；留空则自动降级 Leaflet + Esri
+ARG VITE_MAP_ENGINE=amap
+ARG VITE_AMAP_KEY=
+ARG VITE_AMAP_SECURITY_CODE=
+RUN VITE_MAP_ENGINE="$VITE_MAP_ENGINE" \
+    VITE_AMAP_KEY="$VITE_AMAP_KEY" \
+    VITE_AMAP_SECURITY_CODE="$VITE_AMAP_SECURITY_CODE" \
+    pnpm build
 
 
 # ---------- 运行阶段 ----------
