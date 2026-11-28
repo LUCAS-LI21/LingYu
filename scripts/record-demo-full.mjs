@@ -37,7 +37,10 @@ function mark(text) {
     .evaluate((t) => {
       try {
         localStorage.setItem('demo-caption', t)
-      } catch {}
+      } catch {
+        // 隐私模式禁用 localStorage 时只更新页面文案
+        console.warn('demo caption: localStorage unavailable')
+      }
       const el = document.getElementById('demo-caption')
       if (el) el.textContent = t
     }, text)
@@ -120,7 +123,10 @@ async function main() {
       let text = ''
       try {
         text = localStorage.getItem('demo-caption') || ''
-      } catch {}
+      } catch {
+        // 隐私模式下读不到字幕，保留空字符串
+        console.warn('demo caption: localStorage unavailable')
+      }
       if (el.textContent !== text) el.textContent = text
     }
     setInterval(ensure, 250)
@@ -135,7 +141,10 @@ async function main() {
       .evaluate((t) => {
         try {
           localStorage.setItem('demo-caption', t)
-        } catch {}
+        } catch {
+          // 字幕同步失败不影响录制
+          console.warn('demo caption: localStorage unavailable')
+        }
       }, currentCaption)
       .catch(() => {})
   }
