@@ -12,7 +12,7 @@
 | `01-requirements-analysis.docx` | Word  | 需求理解、功能清单、新增功能、核心流程   | 6    |
 | `02-prototype-design.docx`      | Word  | 界面清单、界面内容、界面设计（截图）     | 6    |
 | `03-database-design.docx`       | Word  | 表清单、字段说明、建表 SQL               | 19   |
-| `04-api-design.docx`            | Word  | 44 个接口清单、接口详情                  | 10   |
+| `04-api-design.docx`            | Word  | 46 个接口清单、接口详情                  | 10   |
 | `05-initial-validation.docx`    | Word  | 技术选择、验证清单、验证结果             | 9    |
 | `06-other`                      | —     | 仓库地址 / Codespaces / 演示视频（待补） | —    |
 
