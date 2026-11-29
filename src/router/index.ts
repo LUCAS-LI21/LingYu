@@ -33,6 +33,13 @@ const router = createRouter({
       meta: { title: '数据洞察' },
     },
     {
+      // 公开只读闭环演示：数据来自 /api/v1/flow，无鉴权
+      path: '/flow',
+      name: 'flow',
+      component: () => import('@/views/FlowView.vue'),
+      meta: { title: '业务流程' },
+    },
+    {
       path: '/me',
       name: 'me',
       component: () => import('@/views/UserCenterView.vue'),

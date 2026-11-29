@@ -46,6 +46,20 @@ export const primaryMenu: MenuItem[] = [
     label: '数据洞察',
     to: '/stats',
     hint: '区域密度、价格分布',
+    children: [
+      {
+        key: 'stats',
+        label: '数据看板',
+        to: '/stats',
+        hint: '区域密度、价格分布',
+      },
+      {
+        key: 'flow',
+        label: '闭环演示',
+        to: '/flow',
+        hint: '采集→清洗→查询→反馈→审核→重采',
+      },
+    ],
   },
   {
     key: 'console',
