@@ -1,20 +1,14 @@
 <script setup lang="ts">
-import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
 
 import { clearToken, isLoggedIn } from '@/api/auth'
+import AppNav from '@/components/AppNav.vue'
 import ToastHost from '@/components/ToastHost.vue'
 import { backendOnline } from '@/api/pois'
 
 const route = useRoute()
 
-const navItems = [
-  { name: 'map', label: '地图', path: '/' },
-  { name: 'list', label: '列表', path: '/list' },
-  { name: 'stats', label: '洞察', path: '/stats' },
-]
-
-const activeName = computed(() => String(route.name ?? 'map'))
 const version = __APP_VERSION__
 const menuOpen = ref(false)
 const authed = ref(isLoggedIn())
@@ -95,21 +89,7 @@ watch(
           </span>
         </RouterLink>
 
-        <nav class="flex min-w-0 flex-1 items-center gap-0.5 overflow-x-auto sm:gap-1">
-          <RouterLink
-            v-for="item in navItems"
-            :key="item.name"
-            :to="item.path"
-            class="shrink-0 whitespace-nowrap rounded-lg px-2 py-1.5 text-[12px] transition sm:px-3 sm:text-[13px]"
-            :class="
-              activeName === item.name
-                ? 'bg-brand-50 font-medium text-brand-600'
-                : 'text-ink-500 hover:bg-surface-soft hover:text-ink-900'
-            "
-          >
-            {{ item.label }}
-          </RouterLink>
-        </nav>
+        <AppNav />
 
         <div class="ml-auto flex shrink-0 items-center gap-2.5 sm:gap-3">
           <span class="hidden text-[11px] text-ink-400 sm:inline">v{{ version }}</span>

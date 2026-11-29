@@ -8,6 +8,8 @@ const router = createRouter({
   routes: [
     {
       path: '/',
+      // 菜单元数据统一指向 /map；保留 / 作为既有入口与测试基线
+      alias: '/map',
       name: 'map',
       component: () => import('@/views/MapView.vue'),
       meta: { title: '地图查询' },
@@ -17,6 +19,12 @@ const router = createRouter({
       name: 'list',
       component: () => import('@/views/ListView.vue'),
       meta: { title: '列表查询' },
+    },
+    {
+      path: '/query',
+      name: 'query',
+      component: () => import('@/views/QueryView.vue'),
+      meta: { title: '组合查询' },
     },
     {
       path: '/stats',
