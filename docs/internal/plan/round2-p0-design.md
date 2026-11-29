@@ -52,8 +52,8 @@
 | ---- | --------------------------------------------------- | ----------------- |
 | E01  | `docker compose ps` 三服务 healthy                  | 终端截图          |
 | E02  | `curl /api/v1/health` 与 `/pois` 返回               | 终端截图          |
-| E03  | `mvn test` 汇总（32 项）                            | 终端截图          |
-| E04  | `pnpm check` / `pnpm e2e` 汇总（75 / 20）           | 终端截图          |
+| E03  | `mvn test` 汇总（36 项）                            | 终端截图          |
+| E04  | `pnpm check` / `pnpm e2e` 汇总（85 / 26）           | 终端截图          |
 | E05  | 首次部署导入种子日志（5,443 条）                    | 终端截图          |
 | E06  | `poi_bank` / `poi_community` 行数与样例             | 数据库客户端截图  |
 | E07  | `poi_version` 版本记录、`poi_field_source` 字段来源 | 数据库截图        |

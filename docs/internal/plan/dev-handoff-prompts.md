@@ -48,8 +48,8 @@
 2. 必须包含：
    E01 docker compose ps（三服务 healthy）
    E02 curl /api/v1/health 与 /api/v1/pois?size=1
-   E03 mvn test 汇总（32 项）
-   E04 pnpm check 与 pnpm e2e 汇总（75 / 20）
+   E03 mvn test 汇总（36 项）
+   E04 pnpm check 与 pnpm e2e 汇总（85 / 26）
    E05 首次部署导入种子日志（5,443 条）
    E06 poi_bank / poi_community 行数与样例（数据库客户端截图）
    E07 poi_version、poi_field_source 记录
