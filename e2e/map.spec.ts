@@ -143,6 +143,8 @@ test.describe('地图交互', () => {
     expect(before).toBeGreaterThan(0)
 
     await page.getByRole('button', { name: '框选' }).click()
+    await expect(page.locator('[data-box-mode="1"]')).toHaveCount(1, { timeout: 5000 })
+    await page.waitForTimeout(150)
     const box = await map.boundingBox()
     if (!box) throw new Error('地图未渲染')
 

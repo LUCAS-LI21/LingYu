@@ -216,6 +216,7 @@ function applyBaseMap(target: L.Map, kind: keyof typeof BASE_MAPS): void {
 
 function setBoxMode(enabled: boolean): void {
   boxMode = enabled
+  container.value?.setAttribute('data-box-mode', enabled ? '1' : '0')
   if (!map) return
   if (enabled) {
     map.dragging.disable()
