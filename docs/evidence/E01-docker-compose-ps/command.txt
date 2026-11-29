@@ -1,0 +1,4 @@
+﻿docker compose --env-file .env ps
+docker compose --env-file .env port web 80
+docker compose --env-file .env port backend 8080
+docker compose --env-file .env port mysql 3306

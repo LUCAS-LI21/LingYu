@@ -1,0 +1,2 @@
+﻿OPERATOR_PASSWORD=*** node scripts/evidence/capture-feedback-loop.mjs
+# 产物：loop.webm（75 秒）+ loop.srt + poster.png

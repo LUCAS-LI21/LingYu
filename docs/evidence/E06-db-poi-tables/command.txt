@@ -1,0 +1,3 @@
+﻿mysql -h127.0.0.1 -P3307 -uroot -D poi_intel -e "SELECT COUNT(*) FROM poi_bank"
+mysql -h127.0.0.1 -P3307 -uroot -D poi_intel -e "SELECT id,name,district,lng,lat FROM poi_bank WHERE brand='招商银行' LIMIT 5"
+mysql -h127.0.0.1 -P3307 -uroot -D poi_intel -e "SELECT id,name,district,built_year,avg_price FROM poi_community WHERE status<>'closed' LIMIT 6"

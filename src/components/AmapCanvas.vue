@@ -45,6 +45,7 @@ let satelliteLayer: AMapOverlay | null = null
 let roadNetLayer: AMapOverlay | null = null
 let boxRect: AMapRectangle | null = null
 let boxStart: LngLatTuple | null = null
+let lastBoxPoint: LngLatTuple | null = null
 let boxMode = false
 let introMode = false
 let introDoneEmitted = false
@@ -249,6 +250,7 @@ function clearBox(): void {
   if (boxRect && map) map.remove(boxRect)
   boxRect = null
   boxStart = null
+  lastBoxPoint = null
 }
 
 function setBoxMode(enabled: boolean): void {
@@ -265,6 +267,7 @@ function setBoxMode(enabled: boolean): void {
 function handleMouseDown(event: AMapMouseEvent): void {
   if (!boxMode || !map || !amap) return
   boxStart = [event.lnglat.getLng(), event.lnglat.getLat()]
+  lastBoxPoint = boxStart
   const bounds = new amap.Bounds(boxStart, boxStart)
   boxRect = new amap.Rectangle({
     bounds,
@@ -282,12 +285,13 @@ function handleMouseDown(event: AMapMouseEvent): void {
 
 function handleMouseMove(event: AMapMouseEvent): void {
   if (!boxStart || !boxRect || !amap) return
-  boxRect.setBounds(new amap.Bounds(boxStart, [event.lnglat.getLng(), event.lnglat.getLat()]))
+  lastBoxPoint = [event.lnglat.getLng(), event.lnglat.getLat()]
+  boxRect.setBounds(new amap.Bounds(boxStart, lastBoxPoint))
 }
 
-function handleMouseUp(event: AMapMouseEvent): void {
+/** 结束框选：AMap 的 mouseup 偶尔会被矢量层吞掉，document 捕获阶段再兜一次。 */
+function finishBox(end: LngLatTuple): void {
   if (!boxMode || !boxStart || !boxRect) return
-  const end: LngLatTuple = [event.lnglat.getLng(), event.lnglat.getLat()]
   if (end[0] === boxStart[0] && end[1] === boxStart[1]) return
 
   const [southWestLng, southWestLat] = gcj02ToWgs84(
@@ -298,15 +302,22 @@ function handleMouseUp(event: AMapMouseEvent): void {
     Math.max(boxStart[0], end[0]),
     Math.max(boxStart[1], end[1]),
   )
-  const southWest: LngLatTuple = [southWestLng, southWestLat]
-  const northEast: LngLatTuple = [northEastLng, northEastLat]
   emit('bounds', {
-    north: Math.max(southWest[1], northEast[1]),
-    south: Math.min(southWest[1], northEast[1]),
-    east: Math.max(southWest[0], northEast[0]),
-    west: Math.min(southWest[0], northEast[0]),
+    north: Math.max(southWestLat, northEastLat),
+    south: Math.min(southWestLat, northEastLat),
+    east: Math.max(southWestLng, northEastLng),
+    west: Math.min(southWestLng, northEastLng),
   })
   setBoxMode(false)
+}
+
+function handleMouseUp(event: AMapMouseEvent): void {
+  finishBox([event.lnglat.getLng(), event.lnglat.getLat()])
+}
+
+function handleDocumentMouseUp(): void {
+  if (!lastBoxPoint) return
+  finishBox(lastBoxPoint)
 }
 
 function emitIntroDone(): void {
@@ -381,11 +392,13 @@ async function init(): Promise<void> {
 }
 
 onMounted(() => {
+  document.addEventListener('mouseup', handleDocumentMouseUp, true)
   void init()
 })
 
 onBeforeUnmount(() => {
   disposed = true
+  document.removeEventListener('mouseup', handleDocumentMouseUp, true)
   if (renderTimer !== null) {
     window.clearTimeout(renderTimer)
     renderTimer = null

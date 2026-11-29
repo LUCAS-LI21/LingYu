@@ -1,0 +1,3 @@
+﻿node scripts/evidence/capture-admin-panels.mjs  # 后台任务与热点页面截图
+mysql -h127.0.0.1 -P3307 -uroot -D poi_intel -e "SELECT * FROM ingest_job ORDER BY id DESC LIMIT 6"
+mysql -h127.0.0.1 -P3307 -uroot -D poi_intel -e "SELECT * FROM hot_region ORDER BY priority DESC LIMIT 10"

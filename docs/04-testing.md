@@ -42,3 +42,18 @@ pnpm test:watch        # 监听模式
 pnpm test:coverage     # 覆盖率报告
 pnpm e2e               # Playwright（首次需 pnpm exec playwright install chromium）
 ```
+
+## 实测证据（2026-11-29）
+
+复赛评委要求的终端、接口与数据库实测截图已归档到 `docs/evidence/`，本页结论可按下表回查：
+
+| 测试项                    | 证据编号  | 实测结果                                |
+| ------------------------- | --------- | --------------------------------------- |
+| 后端单元测试              | E03       | 36 / 36 通过，BUILD SUCCESS             |
+| 前端 lint / format / type | E04       | 0 error，Prettier 与 vue-tsc 通过       |
+| 前端单元测试              | E04       | 85 / 85 通过                            |
+| Playwright 端到端         | E04       | 26 passed / 4 skipped / 0 failed        |
+| 反馈闭环                  | E08 / E09 | 提交 → 采纳 → 版本 +1 → 前台更新 → 重抓 |
+| 抓取与热点                | E10       | 486 条任务记录；141 个热点网格          |
+
+索引与复现命令：`docs/evidence/README.md`。

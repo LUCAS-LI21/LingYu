@@ -1,0 +1,8 @@
+mysql: [Warning] Using a password on the command line interface can be insecure.
++-----------------------+------+
+| item                  | n    |
++-----------------------+------+
+| poi_bank              | 1874 |
+| poi_community(active) | 3569 |
+| v_poi(total)          | 5443 |
++-----------------------+------+

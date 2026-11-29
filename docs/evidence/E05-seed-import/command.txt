@@ -1,0 +1,4 @@
+﻿docker rm -f poi-seed-evidence
+docker run -d --name poi-seed-evidence -e MYSQL_ROOT_PASSWORD=*** -e MYSQL_DATABASE=poi_intel -p 127.0.0.1:3308:3306 -v "$PWD/data/poi_intel_dump.sql:/docker-entrypoint-initdb.d/01-seed.sql:ro" mysql:8.0
+docker logs poi-seed-evidence
+docker exec poi-seed-evidence sh -c 'mysql -uroot -p"$MYSQL_ROOT_PASSWORD" -D poi_intel -e "SELECT COUNT(*) FROM v_poi"'

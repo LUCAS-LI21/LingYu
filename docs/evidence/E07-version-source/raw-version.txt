@@ -1,0 +1,8 @@
+*************************** 1. row ***************************
+            id: 5272
+        poi_id: osm-node-8950523141
+   change_type: update
+changed_fields: phone=0755-22335300 / 0755-22337874
+      operator: operator
+   feedback_id: 176
+    created_at: 2026-11-29 06:24:32

@@ -1,0 +1,2 @@
+﻿SELECT id,poi_id,change_type,changed_fields,operator,feedback_id FROM poi_version WHERE feedback_id=(SELECT id FROM feedback WHERE code='FB20261129-0176');
+SELECT field,source,source_url,updated_at FROM poi_field_source WHERE poi_id='osm-node-8950523141' AND field='phone';

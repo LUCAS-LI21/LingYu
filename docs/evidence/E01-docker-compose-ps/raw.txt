@@ -1,0 +1,4 @@
+﻿NAME          IMAGE                                                                     COMMAND                  SERVICE   CREATED          STATUS                    PORTS
+poi-backend   sha256:c89c4d98cd2d23a54255943e1af99bad99f2e3bf76aa547bdbff12795ead015a   "java -XX:MaxRAMPerc…"   backend   23 minutes ago   Up 10 minutes (healthy)   127.0.0.1:18080->8080/tcp
+poi-mysql     mysql:8.0                                                                 "docker-entrypoint.s…"   mysql     10 minutes ago   Up 10 minutes (healthy)   127.0.0.1:3307->3306/tcp
+poi-web       sha256:60fd0e1edd63a8cf1d459dc6a723d4c7ff0985c1c02abc246c457dddea30e57f   "/docker-entrypoint.…"   web       23 minutes ago   Up 10 minutes (healthy)   0.0.0.0:8081->80/tcp, [::]:8081->80/tcp, 0.0.0.0:8443->443/tcp, [::]:8443->443/tcp

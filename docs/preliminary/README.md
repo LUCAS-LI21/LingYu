@@ -26,6 +26,7 @@
 素材与源稿：
 
 - `assets/`：四张设计图（fig1–fig4）、三张界面截图、接口取证快照（`evidence-snapshot.json/.md`）。
+- 复赛实测证据包：`docs/evidence/README.md`（E01–E10：终端、接口、数据库、闭环录屏）。
 - `src/`：Markdown 源稿；改内容改这里，再跑构建脚本。
 
 ## 二、格式说明

@@ -1,0 +1,77 @@
+$ playwright test
+
+Running 30 tests using 10 workers
+
+(node:23440) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:12464) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:45452) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:38844) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:47184) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:20516) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:25340) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:32580) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:55184) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:28808) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  -   9 [chromium] › e2e\app.spec.ts:52:3 › 邻域 POI 主流程 › 移动端点击点位打开底部详情面板
+  ok  3 [chromium] › e2e\app.spec.ts:27:3 › 邻域 POI 主流程 › 列表页可按均价排序并打开详情 (3.6s)
+  ok  2 [chromium] › e2e\app.spec.ts:10:3 › 邻域 POI 主流程 › 地图页加载真实 POI 并展示结果 (3.7s)
+  ok  5 [chromium] › e2e\app.spec.ts:17:3 › 邻域 POI 主流程 › 搜索可缩小结果集 (4.2s)
+  ok  6 [chromium] › e2e\app.spec.ts:68:3 › 邻域 POI 主流程 › 数据洞察搜索把关键词带到列表页 (4.6s)
+  ok  7 [chromium] › e2e\app.spec.ts:104:3 › 邻域 POI 主流程 › 开场粒子动画可跳过并展示卡片 (4.9s)
+  ok  1 [chromium] › e2e\admin.spec.ts:36:3 › 管理后台 › 登录后可以驳回反馈、查看待定位小区并打开坐标选择器 (7.0s)
+  ok 11 [chromium] › e2e\map.spec.ts:113:3 › 地图交互 › 底图切换时标记位置不跳变 (5.5s)
+  ok 15 [chromium] › e2e\map.spec.ts:211:3 › 地图交互 › 高德 SDK 加载失败时自动降级并提示当前为备用底图 (4.1s)
+  ok 13 [chromium] › e2e\map.spec.ts:167:3 › 地图交互 › 点击标记弹出信息窗并可进入详情 (6.1s)
+  ok 10 [chromium] › e2e\map.spec.ts:76:3 › 地图交互 › 默认引擎加载成功，底图可在浅灰/标准/卫星之间切换并记忆 (11.0s)
+  ok 12 [chromium] › e2e\map.spec.ts:134:3 › 地图交互 › 框选返回点位，数量与结果列表一致 (7.7s)
+  ok 14 [chromium] › e2e\map.spec.ts:193:3 › 地图交互 › 任何缩放级别都只用白环小点，不做聚合大圆 (6.9s)
+  ok  8 [chromium] › e2e\app.spec.ts:78:3 › 邻域 POI 主流程 › 用户后台可提交纠错并查看我的反馈 (11.8s)
+  ok  4 [chromium] › e2e\app.spec.ts:37:3 › 邻域 POI 主流程 › 提交纠错反馈得到受理编号 (12.5s)
+(node:26032) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:39924) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:44256) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:53576) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:40692) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:37948) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:17380) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:54772) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:45164) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:42144) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  -  18 [mobile] › e2e\admin.spec.ts:36:3 › 管理后台 › 登录后可以驳回反馈、查看待定位小区并打开坐标选择器
+  ok 17 [mobile] › e2e\app.spec.ts:37:3 › 邻域 POI 主流程 › 提交纠错反馈得到受理编号 (4.1s)
+  ok 16 [mobile] › e2e\map.spec.ts:76:3 › 地图交互 › 默认引擎加载成功，底图可在浅灰/标准/卫星之间切换并记忆 (4.4s)
+  ok 21 [mobile] › e2e\app.spec.ts:17:3 › 邻域 POI 主流程 › 搜索可缩小结果集 (3.7s)
+  -  27 [mobile] › e2e\map.spec.ts:134:3 › 地图交互 › 框选返回点位，数量与结果列表一致
+  ok 20 [mobile] › e2e\app.spec.ts:52:3 › 邻域 POI 主流程 › 移动端点击点位打开底部详情面板 (4.2s)
+  ok 22 [mobile] › e2e\app.spec.ts:68:3 › 邻域 POI 主流程 › 数据洞察搜索把关键词带到列表页 (4.6s)
+  -  23 [mobile] › e2e\app.spec.ts:78:3 › 邻域 POI 主流程 › 用户后台可提交纠错并查看我的反馈
+  ok 24 [mobile] › e2e\app.spec.ts:10:3 › 邻域 POI 主流程 › 地图页加载真实 POI 并展示结果 (4.4s)
+  ok 30 [mobile] › e2e\map.spec.ts:211:3 › 地图交互 › 高德 SDK 加载失败时自动降级并提示当前为备用底图 (2.7s)
+  ok 28 [mobile] › e2e\map.spec.ts:167:3 › 地图交互 › 点击标记弹出信息窗并可进入详情 (3.3s)
+  ok 29 [mobile] › e2e\map.spec.ts:193:3 › 地图交互 › 任何缩放级别都只用白环小点，不做聚合大圆 (4.3s)
+  ok 19 [mobile] › e2e\app.spec.ts:27:3 › 邻域 POI 主流程 › 列表页可按均价排序并打开详情 (8.3s)
+  ok 25 [mobile] › e2e\app.spec.ts:104:3 › 邻域 POI 主流程 › 开场粒子动画可跳过并展示卡片 (6.1s)
+  ok 26 [mobile] › e2e\map.spec.ts:113:3 › 地图交互 › 底图切换时标记位置不跳变 (9.4s)
+
+  4 skipped
+  26 passed (29.7s)
