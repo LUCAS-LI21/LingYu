@@ -84,6 +84,8 @@ pwsh -File scripts/evidence/collect-raw.ps1
 
 `collect-raw.ps1` 会重新生成 `command.txt`、`raw-*.txt/.json` 与 SQL 输出；MySQL 口令从 `.env` 读取，不打印到屏幕或文件。
 
+> E07/E08 中的 `FB20261129-0176` 是本次采集的受理编号；重跑 `capture-feedback-loop.mjs` 会生成新编号，SQL 需替换为当次最新 `feedback.code`。
+
 ## 四、数据与统计口径
 
 - 银行：`poi_bank` 1,874 条 = 1,506 个网点 + 368 台 ATM。
