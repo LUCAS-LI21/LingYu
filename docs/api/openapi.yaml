@@ -1,313 +1,744 @@
-openapi: 3.0.3
+# 由 node scripts/export-openapi.mjs 生成，请勿手改；改动接口请改 Controller 注解后重新导出。
+openapi: 3.0.1
 info:
   title: 邻域 POI 情报系统 API
-  version: 0.2.0
-  description: |
-    银行/小区 POI 采集与查询系统。统一响应体 `{code, message, data}`，code=0 表示成功。
-    运营接口（/api/v1/admin/**）需要 `Authorization: Bearer <token>`。
+  version: 0.1.0
+  description: '银行/小区 POI 采集与查询系统。统一响应体 {code, message, data}，code=0 表示成功。运营接口（/api/v1/admin/**）需 Authorization: Bearer <token>。坐标存储为 WGS-84，高德相关接口内部转换 GCJ-02，L2 实时数据不落库。'
 servers:
   - url: http://127.0.0.1:8080
-
+    description: 本地后端；线上部署按实际域名替换
 tags:
-  - name: public
-    description: 公开查询接口
-  - name: feedback
-    description: 用户反馈
-  - name: auth
-    description: 鉴权
-  - name: live
-    description: L2 实时层（高德，即取即显、不落库，已做坐标转换与配额闸门）
   - name: admin
-    description: 运营接口（需鉴权）
-
-components:
-  securitySchemes:
-    bearerAuth:
-      type: http
-      scheme: bearer
-      bearerFormat: token
-
-  schemas:
-    Envelope:
-      type: object
-      properties:
-        code:
-          type: integer
-          example: 0
-        message:
-          type: string
-          example: ok
-        data:
-          nullable: true
-
-    Poi:
-      type: object
-      properties:
-        id:
-          type: string
-          example: osm-node-6544777125
-        type:
-          type: string
-          enum: [bank, community]
-        name:
-          type: string
-        address:
-          type: string
-        district:
-          type: string
-          example: 福田区
-        lng:
-          type: number
-        lat:
-          type: number
-        brand:
-          type: string
-          nullable: true
-        branchType:
-          type: string
-          nullable: true
-          enum: [branch, atm]
-        phone:
-          type: string
-          nullable: true
-        openingHours:
-          type: string
-          nullable: true
-        builtYear:
-          type: integer
-          nullable: true
-        avgPrice:
-          type: integer
-          nullable: true
-        propertyFee:
-          type: number
-          nullable: true
-        demoAttributes:
-          type: boolean
-        source:
-          type: string
-          example: OpenStreetMap
-        license:
-          type: string
-          example: ODbL
-        sourceLevel:
-          type: string
-          example: L1
-
-    PageResult:
-      type: object
-      properties:
-        items:
-          type: array
-          items:
-            $ref: '#/components/schemas/Poi'
-        total:
-          type: integer
-        page:
-          type: integer
-        size:
-          type: integer
-
-    FeedbackRequest:
-      type: object
-      required: [poiType, poiId, type, description]
-      properties:
-        poiType:
-          type: string
-          enum: [bank, community]
-        poiId:
-          type: string
-        poiName:
-          type: string
-        type:
-          type: string
-          enum: [error, closed, add]
-        field:
-          type: string
-          example: 营业时间
-        newValue:
-          type: string
-        description:
-          type: string
-        contact:
-          type: string
-
+    description: 运营接口（需 Bearer token）
+  - name: agent
+    description: 数据接入 Agent（需 Bearer token）
+  - name: auth
+    description: 运营鉴权
+  - name: feedback
+    description: 用户反馈：纠错、关闭、新增
+  - name: live
+    description: L2 实时层（高德，即取即显、不落库）
+  - name: poi
+    description: 公开查询：点位、统计、热点、待定位小区、存量用地
+  - name: reference-price
+    description: 二手房参考价（政府开放数据）
 paths:
-  /api/v1/health:
-    get:
-      tags: [public]
-      summary: 健康检查（含数据库连通）
+  /api/v1/admin/agent/batch:
+    post:
+      tags:
+        - agent
+      summary: 批量补全建议
+      description: 挑出缺该字段的实体逐条生成建议，一次最多 20 条，只出建议不写库。
+      parameters:
+        - name: branchOnly
+          in: query
+          required: false
+          schema:
+            type: boolean
+            default: false
+        - name: entityType
+          in: query
+          required: false
+          schema:
+            type: string
+            default: bank
+        - name: field
+          in: query
+          required: false
+          schema:
+            type: string
+            default: address
+        - name: limit
+          in: query
+          required: false
+          schema:
+            type: integer
+            format: int32
+            default: 10
       responses:
         '200':
           description: OK
-
-  /api/v1/pois:
-    get:
-      tags: [public]
-      summary: 查询 POI 列表
-      parameters:
-        - in: query
-          name: types
-          schema: { type: string }
-          description: 逗号分隔，如 bank,community
-        - in: query
-          name: keyword
-          schema: { type: string }
-        - in: query
-          name: district
-          schema: { type: string }
-        - in: query
-          name: branchType
-          schema: { type: string, enum: [all, branch, atm], default: all }
-        - in: query
-          name: minPrice
-          schema: { type: integer }
-        - in: query
-          name: maxPrice
-          schema: { type: integer }
-        - in: query
-          name: minYear
-          schema: { type: integer }
-        - in: query
-          name: maxYear
-          schema: { type: integer }
-        - in: query
-          name: west
-          schema: { type: number }
-        - in: query
-          name: south
-          schema: { type: number }
-        - in: query
-          name: east
-          schema: { type: number }
-        - in: query
-          name: north
-          schema: { type: number }
-        - in: query
-          name: sort
-          schema: { type: string, enum: [default, name, priceAsc, priceDesc, yearDesc, yearAsc] }
-        - in: query
-          name: page
-          schema: { type: integer, default: 1 }
-        - in: query
-          name: size
-          schema: { type: integer, default: 20, maximum: 5000 }
-      responses:
-        '200':
-          description: 分页结果
           content:
             application/json:
               schema:
-                allOf:
-                  - $ref: '#/components/schemas/Envelope'
-                  - type: object
-                    properties:
-                      data:
-                        $ref: '#/components/schemas/PageResult'
-
-  /api/v1/pois/{id}:
-    get:
-      tags: [public]
-      summary: POI 详情（已关闭的网点不在视图内，返回 400）
+                $ref: '#/components/schemas/ApiResultMapStringObject'
+      security:
+        - bearerAuth: []
+  /api/v1/admin/agent/propose:
+    post:
+      tags:
+        - agent
+      summary: 生成字段建议
+      description: 按实体与字段生成候选值，来源需通过白名单校验；只出建议不写库。
       parameters:
-        - in: path
-          name: id
+        - name: entityId
+          in: query
           required: true
-          schema: { type: string }
-      responses:
-        '200':
-          description: 详情
-        '400':
-          description: 不存在
-
-  /api/v1/pois/nearby:
-    get:
-      tags: [public]
-      summary: 球面距离周边查询（MySQL ST_Distance_Sphere）
-      parameters:
-        - in: query
-          name: lng
+          schema:
+            type: string
+        - name: entityType
+          in: query
           required: true
-          schema: { type: number }
-        - in: query
-          name: lat
+          schema:
+            type: string
+        - name: field
+          in: query
           required: true
-          schema: { type: number }
-        - in: query
-          name: radius
-          schema: { type: number, default: 1000, description: 米 }
-        - in: query
-          name: branchType
-          schema: { type: string, enum: [all, branch, atm], default: all }
-        - in: query
-          name: limit
-          schema: { type: integer, default: 50, maximum: 200 }
-      responses:
-        '200':
-          description: '{ items: [{ poi, distance }], total }'
-
-  /api/v1/stats:
-    get:
-      tags: [public]
-      summary: 聚合统计（品牌 Top8 / 价格分桶 / 2km 网格密度）
+          schema:
+            type: string
       responses:
         '200':
           description: OK
-
-  /api/v1/live/address:
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiResultMapStringObject'
+      security:
+        - bearerAuth: []
+  /api/v1/admin/agent/quality:
     get:
-      tags: [live]
-      summary: L2 实时地址（高德逆地理编码，即取即显，不落库）
-      description: |
-        高德服务协议 3.5 条只允许展示，因此后端不写库、不缓存，响应头 `Cache-Control: no-store`。
-        入参坐标按 **WGS-84** 解释，服务端内部转 GCJ-02 后再请求高德（ADR-0002 §6）。
-        服务端有每日预算 + 最小间隔闸门：触发时仍返回 200，但 `throttled=true`，`error` 给出可读原因。
-      parameters:
-        - in: query
-          name: lng
-          required: true
-          schema: { type: number, example: 114.0579 }
-        - in: query
-          name: lat
-          required: true
-          schema: { type: number, example: 22.5431 }
+      tags:
+        - agent
+      summary: 数据质量巡检
+      description: 规则版巡检（不调模型）：扫描小区名称中的楼栋编号、纯数字等异常，最多返回 50 条。
       responses:
         '200':
-          description: '{ enabled, throttled, address?, reason?, error?, coord_sys }'
-
-  /api/v1/live/pois:
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiResultMapStringObject'
+      security:
+        - bearerAuth: []
+  /api/v1/admin/agent/runs:
     get:
-      tags: [live]
-      summary: L2 实时周边 POI（高德 around，即取即显，不落库）
-      description: |
-        仅用于本地库缺数据时"补一眼"。返回坐标统一转回 **WGS-84**（`coord_sys=wgs84`），可直接画在 OSM 底图上。
-        周边搜索与输入提示共用个人认证 5,000 次/月 的配额，服务端单独限流（默认 100 次/日）。
+      tags:
+        - agent
+      summary: 最近运行记录
+      description: 默认 20 条，上限 100。
       parameters:
-        - in: query
-          name: lng
-          required: true
-          schema: { type: number }
-        - in: query
-          name: lat
-          required: true
-          schema: { type: number }
-        - in: query
-          name: radius
-          schema: { type: integer, default: 1000, minimum: 100, maximum: 5000 }
-        - in: query
-          name: keywords
-          schema: { type: string }
+        - name: limit
+          in: query
+          required: false
+          schema:
+            type: integer
+            format: int32
+            default: 20
       responses:
         '200':
-          description: '{ enabled, throttled, items[], reason?, error?, coord_sys }'
-
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiResultListMapStringObject'
+      security:
+        - bearerAuth: []
+  /api/v1/admin/agent/status:
+    get:
+      tags:
+        - agent
+      summary: Agent 状态
+      description: 返回模型配置是否就绪与当日调用情况，不返回密钥。
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiResultMapStringObject'
+      security:
+        - bearerAuth: []
+  /api/v1/admin/agent/{runId}/apply:
+    post:
+      tags:
+        - agent
+      summary: 采纳 Agent 建议
+      description: 仅 ready 状态的建议可采纳；写库并记录审核人。
+      parameters:
+        - name: runId
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+        - name: Authorization
+          in: header
+          required: false
+          schema:
+            type: string
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiResultMapStringObject'
+      security:
+        - bearerAuth: []
+  /api/v1/admin/community-pending/{id}/locate:
+    post:
+      tags:
+        - admin
+      summary: 管理员标注小区坐标
+      description: 管理员标注直接转正并写版本；用户提交需走 coordinate-submissions 审核队列。
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: Authorization
+          in: header
+          required: false
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties:
+                type: object
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiResultMapStringObject'
+      security:
+        - bearerAuth: []
+  /api/v1/admin/community-pending/{id}/reject:
+    post:
+      tags:
+        - admin
+      summary: 驳回待定位小区
+      description: 记录驳回原因，不写小区主表。
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: Authorization
+          in: header
+          required: false
+          schema:
+            type: string
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiResultMapStringObject'
+      security:
+        - bearerAuth: []
+  /api/v1/admin/coordinate-submissions:
+    get:
+      tags:
+        - admin
+      summary: 用户坐标提交列表
+      description: 默认只看待审，可按状态与条数过滤。
+      parameters:
+        - name: limit
+          in: query
+          required: false
+          schema:
+            type: integer
+            format: int32
+            default: 50
+        - name: status
+          in: query
+          required: false
+          schema:
+            type: string
+            default: pending
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiResultListMapStringObject'
+      security:
+        - bearerAuth: []
+  /api/v1/admin/coordinate-submissions/{id}/approve:
+    post:
+      tags:
+        - admin
+      summary: 通过坐标提交
+      description: 审核通过后写回小区坐标并记版本，审核人取自 token 主体。
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+        - name: Authorization
+          in: header
+          required: false
+          schema:
+            type: string
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiResultMapStringObject'
+      security:
+        - bearerAuth: []
+  /api/v1/admin/coordinate-submissions/{id}/reject:
+    post:
+      tags:
+        - admin
+      summary: 驳回坐标提交
+      description: 记录审核结果，不修改小区坐标。
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+        - name: Authorization
+          in: header
+          required: false
+          schema:
+            type: string
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiResultMapStringObject'
+      security:
+        - bearerAuth: []
+  /api/v1/admin/feedback:
+    get:
+      tags:
+        - admin
+      summary: 反馈列表
+      description: 按状态分页查询，默认只看待审；size 上限 100。
+      parameters:
+        - name: page
+          in: query
+          required: false
+          schema:
+            type: integer
+            format: int32
+            default: 1
+        - name: size
+          in: query
+          required: false
+          schema:
+            type: integer
+            format: int32
+            default: 20
+        - name: status
+          in: query
+          required: false
+          schema:
+            type: string
+            default: pending
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiResultMapStringObject'
+      security:
+        - bearerAuth: []
+  /api/v1/admin/feedback/{code}/approve:
+    post:
+      tags:
+        - admin
+      summary: 采纳反馈并生效
+      description: 写 poi_version 并同步主表。新增点位先入待定位暂存表，再围绕锚点重抓 OSM；审核人取自 token 主体。
+      parameters:
+        - name: code
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: Authorization
+          in: header
+          required: false
+          schema:
+            type: string
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiResultMapStringObject'
+      security:
+        - bearerAuth: []
+  /api/v1/admin/feedback/{code}/reject:
+    post:
+      tags:
+        - admin
+      summary: 驳回反馈
+      description: 记录审核人与驳回说明，不改主表数据。
+      parameters:
+        - name: code
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: Authorization
+          in: header
+          required: false
+          schema:
+            type: string
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiResultMapStringObject'
+      security:
+        - bearerAuth: []
+  /api/v1/admin/hotspots:
+    get:
+      tags:
+        - admin
+      summary: 热点排行（后台）
+      description: 网格维度热度明细，含优先级与查询量，仅运营使用。
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiResultListMapStringObject'
+      security:
+        - bearerAuth: []
+  /api/v1/admin/hotspots/recompute:
+    post:
+      tags:
+        - admin
+      summary: 重算热点
+      description: 热度 = query_count + 2 × zero_result_count，按天聚合后写 hot_region。
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiResultMapStringObject'
+      security:
+        - bearerAuth: []
+  /api/v1/admin/import:
+    post:
+      tags:
+        - admin
+      summary: 导入政府开放数据（L1）
+      description: 官方文件按列映射后提交，逐行记录来源与许可，来源可追溯。
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/GovernmentImportRequest'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiResultMapStringObject'
+      security:
+        - bearerAuth: []
+  /api/v1/admin/jobs:
+    get:
+      tags:
+        - admin
+      summary: 抓取任务列表
+      description: 按页查询 OSM 抓取任务，size 上限 100。
+      parameters:
+        - name: page
+          in: query
+          required: false
+          schema:
+            type: integer
+            format: int32
+            default: 1
+        - name: size
+          in: query
+          required: false
+          schema:
+            type: integer
+            format: int32
+            default: 20
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiResultMapStringObject'
+      security:
+        - bearerAuth: []
+    post:
+      tags:
+        - admin
+      summary: 手动触发 OSM 抓取
+      description: 默认福田中心区范围（22.520~22.560N，114.030~114.090E）；同步执行并返回 jobId，任务被占用时返回错误码。
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiResultMapStringObject'
+      security:
+        - bearerAuth: []
+  /api/v1/admin/overview:
+    get:
+      tags:
+        - admin
+      summary: 运营概览
+      description: 待审反馈、任务成功/失败/运行数、热点网格数、版本数与平均新鲜度（小时）。
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiResultMapStringObject'
+      security:
+        - bearerAuth: []
+  /api/v1/admin/pending:
+    get:
+      tags:
+        - admin
+      summary: 待定位网点列表
+      description: 按状态与条数查询暂存表，统一返回 {items,total,limit}。
+      parameters:
+        - name: limit
+          in: query
+          required: false
+          schema:
+            type: integer
+            format: int32
+            default: 50
+        - name: status
+          in: query
+          required: false
+          schema:
+            type: string
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiResultMapStringObject'
+      security:
+        - bearerAuth: []
+  /api/v1/admin/pending/import:
+    post:
+      tags:
+        - admin
+      summary: 导入无坐标网点到暂存表
+      description: 缺坐标的网点只入暂存表，不写 poi_bank，待人工定位后转正。
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PendingBankImportRequest'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiResultMapStringObject'
+      security:
+        - bearerAuth: []
+  /api/v1/admin/pending/{id}/promote:
+    post:
+      tags:
+        - admin
+      summary: 暂存网点转正
+      description: 给定 lng/lat 后写入 poi_bank 并记版本，审核人取自 token 主体。
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+        - name: lat
+          in: query
+          required: true
+          schema:
+            type: number
+            format: double
+        - name: lng
+          in: query
+          required: true
+          schema:
+            type: number
+            format: double
+        - name: Authorization
+          in: header
+          required: false
+          schema:
+            type: string
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiResultMapStringObject'
+      security:
+        - bearerAuth: []
+  /api/v1/admin/pois/{id}/reopen:
+    post:
+      tags:
+        - admin
+      summary: 重新开启网点
+      description: 关闭是单向操作，通过本接口恢复为营业状态并记版本。
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: Authorization
+          in: header
+          required: false
+          schema:
+            type: string
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiResultMapStringObject'
+      security:
+        - bearerAuth: []
+  /api/v1/auth/login:
+    post:
+      tags:
+        - auth
+      summary: 运营登录
+      description: 用户名口令换 Bearer token；同一 IP 每分钟最多 5 次尝试，超限返回 429。
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LoginRequest'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiResultMapStringObject'
+  /api/v1/community-pending:
+    get:
+      tags:
+        - poi
+      summary: 待定位小区名录
+      description: 有名称地址、缺坐标的小区；可按区/关键词筛选并分页。
+      parameters:
+        - name: district
+          in: query
+          required: false
+          schema:
+            type: string
+        - name: keyword
+          in: query
+          required: false
+          schema:
+            type: string
+        - name: page
+          in: query
+          required: false
+          schema:
+            type: integer
+            format: int32
+            default: 1
+        - name: size
+          in: query
+          required: false
+          schema:
+            type: integer
+            format: int32
+            default: 20
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiResultMapStringObject'
+  /api/v1/community-pending/hint:
+    get:
+      tags:
+        - poi
+      summary: 待定位小区地图中心
+      description: 按区返回近似中心坐标，附 GCJ-02 版本供高德底图使用。
+      parameters:
+        - name: district
+          in: query
+          required: false
+          schema:
+            type: string
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiResultMapStringObject'
+  /api/v1/community-pending/{id}/locate:
+    post:
+      tags:
+        - poi
+      summary: 提交小区坐标（众包）
+      description: 匿名可写，按 IP 限流；提交进入待审队列，管理员通过后才写回主表。
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties:
+                type: object
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiResultMapStringObject'
   /api/v1/feedback:
     post:
-      tags: [feedback]
+      tags:
+        - feedback
       summary: 提交纠错/关闭/新增反馈
-      description: |
-        低风险字段（电话、营业时间、均价、物业费、建成年份）由系统自动采纳并写版本；
-        其余进入人工审核队列；`add` 类型需重新采集核实。
+      description: 匿名可写，按 IP 限流。低风险字段（电话、营业时间、均价、物业费、建成年份）自动采纳并写版本，其余进入人工审核；add 类型需重新采集核实。
       requestBody:
         required: true
         content:
@@ -316,127 +747,783 @@ paths:
               $ref: '#/components/schemas/FeedbackRequest'
       responses:
         '200':
-          description: '{ code: FB20261105-0001, status: approved|pending }'
-
-  /api/v1/auth/login:
-    post:
-      tags: [auth]
-      summary: 运营登录，返回 Bearer token
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              type: object
-              required: [username, password]
-              properties:
-                username: { type: string }
-                password: { type: string }
-      responses:
-        '200':
-          description: '{ token, username, expiresAt }'
-        '400':
-          description: 用户名或口令错误
-
-  /api/v1/admin/overview:
-    get:
-      tags: [admin]
-      security: [{ bearerAuth: [] }]
-      summary: 运营概览（待审反馈、任务成功率、版本数、平均新鲜度）
-      responses:
-        '200':
           description: OK
-        '401':
-          description: 未登录
-
-  /api/v1/admin/feedback:
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiResultMapStringObject'
+  /api/v1/feedback/{code}:
     get:
-      tags: [admin]
-      security: [{ bearerAuth: [] }]
-      summary: 反馈列表
+      tags:
+        - feedback
+      summary: 按受理编号查询反馈进展
+      description: 编号不存在时返回业务错误码（404）。
       parameters:
-        - in: query
-          name: status
-          schema: { type: string, enum: [pending, approved, rejected, all], default: pending }
-        - in: query
-          name: page
-          schema: { type: integer, default: 1 }
-        - in: query
-          name: size
-          schema: { type: integer, default: 20 }
-      responses:
-        '200':
-          description: 分页结果
-
-  /api/v1/admin/feedback/{code}/approve:
-    post:
-      tags: [admin]
-      security: [{ bearerAuth: [] }]
-      summary: 采纳反馈并生效（写 poi_version + 改主表）
-      parameters:
-        - in: path
-          name: code
+        - name: code
+          in: path
           required: true
-          schema: { type: string }
+          schema:
+            type: string
       responses:
         '200':
-          description: '{ status, applied: [opening_hours=09:00-18:00] }'
-
-  /api/v1/admin/feedback/{code}/reject:
-    post:
-      tags: [admin]
-      security: [{ bearerAuth: [] }]
-      summary: 驳回反馈
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiResultMapStringObject'
+  /api/v1/health:
+    get:
+      tags:
+        - poi
+      summary: 健康检查
+      description: 返回 status 与 db，供探活与容器健康检查使用。
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiResultMapStringObject'
+  /api/v1/hotspots:
+    get:
+      tags:
+        - poi
+      summary: 热点排行（公开）
+      description: 近 7 日热门搜索词与网格热度，keywords 供前台展示，网格明细供运营使用。
       parameters:
-        - in: path
-          name: code
+        - name: limit
+          in: query
+          required: false
+          schema:
+            type: integer
+            format: int32
+            default: 8
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiResultMapStringObject'
+  /api/v1/land-parcels:
+    get:
+      tags:
+        - poi
+      summary: 存量住宅用地
+      description: 深圳市政府开放数据的宗地级旁证，可按区筛选，按供地时间倒序。
+      parameters:
+        - name: district
+          in: query
+          required: false
+          schema:
+            type: string
+        - name: limit
+          in: query
+          required: false
+          schema:
+            type: integer
+            format: int32
+            default: 20
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiResultMapStringObject'
+  /api/v1/live/address:
+    get:
+      tags:
+        - live
+      summary: L2 实时地址（高德，不落库）
+      description: 入参按 WGS-84 解释，内部转 GCJ-02 后请求高德；响应 no-store。触发每日预算或最小间隔闸门时仍返回 200，throttled=true 并给出 error。
+      parameters:
+        - name: lat
+          in: query
           required: true
-          schema: { type: string }
+          schema:
+            type: number
+            format: double
+        - name: lng
+          in: query
+          required: true
+          schema:
+            type: number
+            format: double
       responses:
         '200':
           description: OK
-
-  /api/v1/admin/jobs:
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiResultMapStringObject'
+  /api/v1/live/facilities:
     get:
-      tags: [admin]
-      security: [{ bearerAuth: [] }]
-      summary: 抓取任务列表
+      tags:
+        - live
+      summary: L2 实时周边配套（高德，不落库）
+      description: 学校/医院/地铁/商场按类型归组返回，仅供展示，不写表不缓存。
+      parameters:
+        - name: lat
+          in: query
+          required: true
+          schema:
+            type: number
+            format: double
+        - name: lng
+          in: query
+          required: true
+          schema:
+            type: number
+            format: double
+        - name: radius
+          in: query
+          required: false
+          schema:
+            type: integer
+            format: int32
+            default: 1000
       responses:
         '200':
-          description: 分页结果
-    post:
-      tags: [admin]
-      security: [{ bearerAuth: [] }]
-      summary: 手动触发一次 OSM 抓取（异步）
-      requestBody:
-        required: false
-        content:
-          application/json:
-            schema:
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiResultMapStringObject'
+  /api/v1/live/pois:
+    get:
+      tags:
+        - live
+      summary: L2 实时周边 POI（高德，不落库）
+      description: 返回坐标统一转回 WGS-84（coord_sys=wgs84）；与输入提示共用搜索配额，服务端单独限流。
+      parameters:
+        - name: keywords
+          in: query
+          required: false
+          schema:
+            type: string
+        - name: lat
+          in: query
+          required: true
+          schema:
+            type: number
+            format: double
+        - name: lng
+          in: query
+          required: true
+          schema:
+            type: number
+            format: double
+        - name: radius
+          in: query
+          required: false
+          schema:
+            type: integer
+            format: int32
+            default: 1000
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiResultMapStringObject'
+  /api/v1/meta:
+    get:
+      tags:
+        - poi
+      summary: 接口元信息
+      description: 返回坐标约定、鉴权方式与公开接口清单，供客户端自描述。
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiResultMapStringObject'
+  /api/v1/pois:
+    get:
+      tags:
+        - poi
+      summary: POI 列表/地图查询
+      description: 支持类型、关键词、区、价格/年份区间、bbox、排序与分页；lite=true 只返回列表需要的字段。
+      parameters:
+        - name: branchType
+          in: query
+          required: false
+          schema:
+            type: string
+            default: all
+        - name: district
+          in: query
+          required: false
+          schema:
+            type: string
+        - name: east
+          in: query
+          required: false
+          schema:
+            type: number
+            format: double
+        - name: keyword
+          in: query
+          required: false
+          schema:
+            type: string
+        - name: lite
+          in: query
+          required: false
+          schema:
+            type: boolean
+            default: false
+        - name: maxPrice
+          in: query
+          required: false
+          schema:
+            type: integer
+            format: int32
+        - name: maxYear
+          in: query
+          required: false
+          schema:
+            type: integer
+            format: int32
+        - name: minPrice
+          in: query
+          required: false
+          schema:
+            type: integer
+            format: int32
+        - name: minYear
+          in: query
+          required: false
+          schema:
+            type: integer
+            format: int32
+        - name: north
+          in: query
+          required: false
+          schema:
+            type: number
+            format: double
+        - name: page
+          in: query
+          required: false
+          schema:
+            type: integer
+            format: int32
+            default: 1
+        - name: size
+          in: query
+          required: false
+          schema:
+            type: integer
+            format: int32
+            default: 20
+        - name: sort
+          in: query
+          required: false
+          schema:
+            type: string
+            default: default
+        - name: south
+          in: query
+          required: false
+          schema:
+            type: number
+            format: double
+        - name: types
+          in: query
+          required: false
+          schema:
+            type: string
+        - name: west
+          in: query
+          required: false
+          schema:
+            type: number
+            format: double
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiResultPageResult'
+  /api/v1/pois/nearby:
+    get:
+      tags:
+        - poi
+      summary: 周边银行（球面距离）
+      description: 以 WGS-84 坐标为中心按 ST_Distance_Sphere 过滤，半径 0~20000 米，limit 上限 200。
+      parameters:
+        - name: branchType
+          in: query
+          required: false
+          schema:
+            type: string
+            default: all
+        - name: lat
+          in: query
+          required: true
+          schema:
+            type: number
+            format: double
+        - name: limit
+          in: query
+          required: false
+          schema:
+            type: integer
+            format: int32
+            default: 50
+        - name: lng
+          in: query
+          required: true
+          schema:
+            type: number
+            format: double
+        - name: radius
+          in: query
+          required: false
+          schema:
+            type: number
+            format: double
+            default: 1000
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiResultMapStringObject'
+  /api/v1/pois/{id}:
+    get:
+      tags:
+        - poi
+      summary: POI 详情
+      description: 已关闭网点不在视图内；点位不存在时返回业务错误码。
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiResultPoiRow'
+  /api/v1/pois/{id}/nearby-communities:
+    get:
+      tags:
+        - poi
+      summary: 某点位周边小区
+      description: 反向关联查询，按球面距离升序返回小区名称、距离、均价与建成年份。
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: limit
+          in: query
+          required: false
+          schema:
+            type: integer
+            format: int32
+            default: 10
+        - name: radius
+          in: query
+          required: false
+          schema:
+            type: number
+            format: double
+            default: 1000
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiResultMapStringObject'
+  /api/v1/pois/{id}/nearest-banks:
+    get:
+      tags:
+        - poi
+      summary: 最近 N 家银行
+      description: 默认半径 5000 米、返回 3 家，按球面距离升序；无结果返回空列表。
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: limit
+          in: query
+          required: false
+          schema:
+            type: integer
+            format: int32
+            default: 3
+        - name: radius
+          in: query
+          required: false
+          schema:
+            type: number
+            format: double
+            default: 5000
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiResultMapStringObject'
+  /api/v1/pois/{id}/sources:
+    get:
+      tags:
+        - poi
+      summary: 字段级来源
+      description: 返回每个字段的写入方、来源链接与更新时间，用于溯源。
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiResultListMapStringObject'
+  /api/v1/reference-price:
+    get:
+      tags:
+        - reference-price
+      summary: 二手房参考价分区概览
+      description: 按区返回条数、中位数、最低与最高单价；来源为深圳市政府数据开放平台。
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiResultMapStringObject'
+  /api/v1/reference-price/items:
+    get:
+      tags:
+        - reference-price
+      summary: 二手房参考价明细
+      description: 支持按区筛选与分页，size 上限 100。
+      parameters:
+        - name: district
+          in: query
+          required: false
+          schema:
+            type: string
+        - name: page
+          in: query
+          required: false
+          schema:
+            type: integer
+            format: int32
+            default: 1
+        - name: size
+          in: query
+          required: false
+          schema:
+            type: integer
+            format: int32
+            default: 20
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiResultMapStringObject'
+  /api/v1/stats:
+    get:
+      tags:
+        - poi
+      summary: 聚合统计
+      description: 品牌 Top8、价格分桶与 2km 网格密度，供图表页使用。
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiResultMapStringObject'
+components:
+  schemas:
+    ApiResultListMapStringObject:
+      type: object
+      properties:
+        code:
+          type: integer
+          format: int32
+        data:
+          type: array
+          items:
+            type: object
+            additionalProperties:
               type: object
-              properties:
-                south: { type: number }
-                west: { type: number }
-                north: { type: number }
-                east: { type: number }
-      responses:
-        '200':
-          description: '{ jobId }'
-
-  /api/v1/admin/hotspots:
-    get:
-      tags: [admin]
-      security: [{ bearerAuth: [] }]
-      summary: 热点排行
-      responses:
-        '200':
-          description: OK
-
-  /api/v1/admin/hotspots/recompute:
-    post:
-      tags: [admin]
-      security: [{ bearerAuth: [] }]
-      summary: 重算热点（query_count + 2 × zero_result_count）
-      responses:
-        '200':
-          description: '{ affected }'
+        message:
+          type: string
+    ApiResultMapStringObject:
+      type: object
+      properties:
+        code:
+          type: integer
+          format: int32
+        data:
+          type: object
+          additionalProperties:
+            type: object
+        message:
+          type: string
+    ApiResultPageResult:
+      type: object
+      properties:
+        code:
+          type: integer
+          format: int32
+        data:
+          $ref: '#/components/schemas/PageResult'
+        message:
+          type: string
+    ApiResultPoiRow:
+      type: object
+      properties:
+        code:
+          type: integer
+          format: int32
+        data:
+          $ref: '#/components/schemas/PoiRow'
+        message:
+          type: string
+    FeedbackRequest:
+      required:
+        - description
+        - poiId
+        - poiType
+        - type
+      type: object
+      properties:
+        contact:
+          type: string
+        description:
+          maxLength: 1000
+          minLength: 0
+          type: string
+        field:
+          type: string
+        newValue:
+          type: string
+        poiId:
+          type: string
+        poiName:
+          type: string
+        poiType:
+          type: string
+        type:
+          type: string
+    GovernmentImportRequest:
+      type: object
+      properties:
+        enrich:
+          type: boolean
+        license:
+          type: string
+        overwrite:
+          type: boolean
+        rows:
+          type: array
+          items:
+            $ref: '#/components/schemas/GovernmentImportRow'
+        source:
+          type: string
+        type:
+          type: string
+      description: 政府开放数据导入请求；默认只补空字段，overwrite=true 才覆盖
+    GovernmentImportRow:
+      type: object
+      properties:
+        address:
+          type: string
+        avgPrice:
+          type: integer
+          format: int32
+        branchType:
+          type: string
+        brand:
+          type: string
+        builtYear:
+          type: integer
+          format: int32
+        district:
+          type: string
+        id:
+          type: string
+        lat:
+          type: number
+          format: double
+        lng:
+          type: number
+          format: double
+        name:
+          type: string
+        openingHours:
+          type: string
+        phone:
+          type: string
+        propertyCompany:
+          type: string
+        propertyFee:
+          type: number
+          format: double
+        waterSavingYear:
+          type: integer
+          format: int32
+      description: 政府开放数据导入行，按列映射；lng/lat 为 WGS-84
+    LoginRequest:
+      type: object
+      properties:
+        password:
+          type: string
+        username:
+          type: string
+    PageResult:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/PoiRow'
+        page:
+          type: integer
+          format: int32
+        size:
+          type: integer
+          format: int32
+        total:
+          type: integer
+          format: int64
+    PendingBankImportRequest:
+      type: object
+      properties:
+        rows:
+          type: array
+          items:
+            $ref: '#/components/schemas/PendingBankImportRow'
+        source:
+          type: string
+        sourceUrl:
+          type: string
+      description: 无坐标网点导入请求；只入暂存表，不写 poi_bank
+    PendingBankImportRow:
+      type: object
+      properties:
+        address:
+          type: string
+        district:
+          type: string
+        name:
+          type: string
+        openingHours:
+          type: string
+        phone:
+          type: string
+      description: 待定位网点行；无坐标，不含 lng/lat
+    PoiRow:
+      type: object
+      properties:
+        address:
+          type: string
+        avgPrice:
+          type: integer
+          format: int32
+        avgPriceDemo:
+          type: integer
+          format: int32
+        avgPriceSource:
+          type: string
+        branchType:
+          type: string
+        brand:
+          type: string
+        builtYear:
+          type: integer
+          format: int32
+        demoAttributes:
+          type: boolean
+        developer:
+          type: string
+        district:
+          type: string
+        gcjLat:
+          type: number
+          format: double
+        gcjLng:
+          type: number
+          format: double
+        id:
+          type: string
+        lat:
+          type: number
+          format: double
+        license:
+          type: string
+        lng:
+          type: number
+          format: double
+        name:
+          type: string
+        nearbyBrandCount:
+          type: integer
+          format: int32
+        nearestBankM:
+          type: integer
+          format: int32
+        openingHours:
+          type: string
+        phone:
+          type: string
+        propertyCompany:
+          type: string
+        propertyFee:
+          type: number
+        rentDc:
+          type: number
+        rentDmd:
+          type: number
+        rentGc:
+          type: number
+        serviceTypes:
+          type: string
+        source:
+          type: string
+        sourceLevel:
+          type: string
+        surroundAtmCount:
+          type: integer
+          format: int32
+        surroundBankCount:
+          type: integer
+          format: int32
+        type:
+          type: string
+        waterSavingYear:
+          type: integer
+          format: int32
+  securitySchemes:
+    bearerAuth:
+      bearerFormat: token
+      description: 'POST /api/v1/auth/login 获取 token，按 Authorization: Bearer <token> 传递'
+      scheme: bearer
+      type: http

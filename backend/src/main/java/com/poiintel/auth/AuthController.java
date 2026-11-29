@@ -15,10 +15,13 @@ import com.poiintel.common.ApiResult;
 import com.poiintel.common.RateLimitException;
 
 import jakarta.servlet.http.HttpServletRequest;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
 
 @RestController
 @RequestMapping("/api/v1/auth")
+@Tag(name = "auth", description = "运营鉴权")
 @RequiredArgsConstructor
 public class AuthController {
 
@@ -34,6 +37,7 @@ public class AuthController {
     public record LoginRequest(String username, String password) {
     }
 
+    @Operation(summary = "运营登录", description = "用户名口令换 Bearer token；同一 IP 每分钟最多 5 次尝试，超限返回 429。")
     @PostMapping("/login")
     public ApiResult<Map<String, Object>> login(@RequestBody LoginRequest request, HttpServletRequest http) {
         if (request == null || request.username() == null || request.password() == null
