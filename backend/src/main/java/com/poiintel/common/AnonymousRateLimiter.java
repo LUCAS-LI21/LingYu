@@ -25,12 +25,19 @@ public class AnonymousRateLimiter {
     @Value("${app.rate-limit.locate-per-minute:20}")
     private int locatePerMinute;
 
+    @Value("${app.rate-limit.ai-query-per-minute:10}")
+    private int aiQueryPerMinute;
+
     public void checkFeedback(String ip) {
         check("feedback:" + ip, feedbackPerMinute, "提交过于频繁，请稍后再试");
     }
 
     public void checkLocate(String ip) {
         check("locate:" + ip, locatePerMinute, "提交坐标过于频繁，请稍后再试");
+    }
+
+    public void checkAiQuery(String ip) {
+        check("ai-query:" + ip, aiQueryPerMinute, "AI 查询过于频繁，请稍后再试");
     }
 
     private void check(String key, int limit, String message) {

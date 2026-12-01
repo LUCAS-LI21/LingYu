@@ -8,6 +8,8 @@ import FeedbackDialog from '@/components/FeedbackDialog.vue'
 import FilterPanel from '@/components/FilterPanel.vue'
 import MobileSheet from '@/components/MobileSheet.vue'
 import PoiCard from '@/components/PoiCard.vue'
+import AiQueryBar from '@/components/AiQueryBar.vue'
+import type { AiQueryFilters } from '@/api/ai'
 import {
   filterPois,
   loadPois,
@@ -16,6 +18,7 @@ import {
   paginate,
   type NearbyItem,
 } from '@/api/pois'
+import { applyAiFilters } from '@/lib/ai-filters'
 import { scheduleQueryLog, trackQueryNow } from '@/lib/queryTracker'
 import { DEFAULT_FILTERS, type Filters, type Poi, type PoiType } from '@/types/poi'
 
@@ -108,6 +111,13 @@ function resetPage(): void {
   page.value = 1
 }
 
+/** AI 条件覆盖现有筛选，并回到第一页。 */
+function onAiApply(ai: AiQueryFilters): void {
+  filters.value = applyAiFilters(filters.value, ai)
+  page.value = 1
+  selected.value = null
+}
+
 function onKeywordSearch(): void {
   resetPage()
   if (!filters.value.keyword.trim() && filters.value.district === '全部区域') return
@@ -171,6 +181,14 @@ async function handleNearby(payload: {
         </select>
       </div>
     </header>
+
+    <section class="mb-4 rounded-card border border-line bg-surface p-3 shadow-card">
+      <div class="mb-2 flex flex-wrap items-baseline justify-between gap-1">
+        <h2 class="text-sm font-semibold text-ink-900">AI 查询</h2>
+        <p class="text-[11px] text-ink-400">一句话描述区域、品牌、服务、价格或年份</p>
+      </div>
+      <AiQueryBar @apply="onAiApply" />
+    </section>
 
     <div class="grid gap-4 lg:grid-cols-[248px_minmax(0,1fr)]">
       <aside class="lg:sticky lg:top-20 lg:self-start">

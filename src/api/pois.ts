@@ -12,7 +12,15 @@ import {
   probeServer,
 } from './server'
 import { saveFeedbackRecord } from '@/lib/feedbackHistory'
-import type { BranchType, CommunityPoi, Filters, Poi, PoiDataset, PoiType } from '@/types/poi'
+import type {
+  BankPoi,
+  BranchType,
+  CommunityPoi,
+  Filters,
+  Poi,
+  PoiDataset,
+  PoiType,
+} from '@/types/poi'
 
 let serverMode: boolean | null = null
 /** 后端在线状态：null 未知 / true 在线 / false 离线 */
@@ -324,6 +332,42 @@ function qualityScore(poi: Poi): number {
     (poi.rentDc || poi.rentGc || poi.rentDmd ? 1 : 0)
   )
 }
+/** 营业时间文本是否包含周末营业信号；空值不作为“营业”。 */
+export function isWeekendOpen(openingHours: string | undefined): boolean {
+  const text = (openingHours ?? '').trim()
+  if (!text) return false
+  if (/周末(?:不|休|闭)|周六休息|周日休息|双休日休息/.test(text)) return false
+  return /周末|周六|周日|星期六|星期天|双休日|七天|7天|每日|全年无休|24小时|7[×xX*]24/.test(text)
+}
+
+/** 营业时间文本是否包含节假日营业信号；空值不作为“营业”。 */
+export function isHolidayOpen(openingHours: string | undefined): boolean {
+  const text = (openingHours ?? '').trim()
+  if (!text) return false
+  if (/节假日(?:不|休|闭)|法定假日(?:不|休|闭)/.test(text)) return false
+  return /节假日|法定假日|每日|全年无休|24小时|7[×xX*]24/.test(text)
+}
+
+function bankMatchesBrand(poi: BankPoi, brand: string): boolean {
+  const needle = brand.trim().toLowerCase()
+  if (!needle) return true
+  const value = (poi.brand ?? '').trim().toLowerCase()
+  const name = (poi.name ?? '').trim().toLowerCase()
+  if (value && (value.includes(needle) || needle.includes(value))) return true
+  return name.includes(needle)
+}
+
+function bankMatchesService(poi: BankPoi, service: string): boolean {
+  const target = service.trim().toLowerCase()
+  if (!target) return true
+  if (target === '自助' && poi.branchType === 'atm') return true
+  const values = (poi.serviceTypes ?? '')
+    .split(/[,，、;；\s]+/)
+    .map((item) => item.trim().toLowerCase())
+    .filter(Boolean)
+  return values.includes(target)
+}
+
 export function filterPois(pois: Poi[], options: QueryOptions): Poi[] {
   const { filters, bounds, sort = 'default' } = options
   const keyword = filters.keyword.trim().toLowerCase()
@@ -344,12 +388,14 @@ export function filterPois(pois: Poi[], options: QueryOptions): Poi[] {
       const haystack = `${poi.name} ${poi.address}`.toLowerCase()
       if (!haystack.includes(keyword)) return false
     }
-    if (
-      poi.type === 'bank' &&
-      filters.branchType !== 'all' &&
-      poi.branchType !== filters.branchType
-    ) {
-      return false
+    if (poi.type === 'bank') {
+      if (filters.branchType !== 'all' && poi.branchType !== filters.branchType) return false
+      if (filters.brand && !bankMatchesBrand(poi, filters.brand)) return false
+      for (const service of filters.serviceTypes ?? []) {
+        if (!bankMatchesService(poi, service)) return false
+      }
+      if (filters.weekendOnly && !isWeekendOpen(poi.openingHours)) return false
+      if (filters.holidayOnly && !isHolidayOpen(poi.openingHours)) return false
     }
     if (poi.type === 'community') {
       if (minPrice !== null && (poi.avgPrice === null || poi.avgPrice < minPrice)) return false
