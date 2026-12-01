@@ -332,20 +332,54 @@ function qualityScore(poi: Poi): number {
     (poi.rentDc || poi.rentGc || poi.rentDmd ? 1 : 0)
   )
 }
+const CLOSED = '(?:不营业|休业|休息|停业|闭店)'
+
+/** 统一全角冒号与空白，便于匹配「周六：不营业」这类真实写法。 */
+function normalizeOpeningHours(openingHours: string | undefined): string {
+  return (openingHours ?? '').replace(/：/g, ':').replace(/\s+/g, ' ').trim()
+}
+
+/** 对私/对公常分成两段；任一段周末营业即视为周末营业。 */
+function businessSections(text: string): string[] {
+  const sections = text
+    .split(/(?=\[对私\]|\[对公\]|(?:对私|个人业务|对公业务|对公)\s*:)/)
+    .map((item) => item.trim())
+    .filter(Boolean)
+  return sections.length ? sections : [text]
+}
+
+function weekendOpenInSection(text: string): boolean {
+  if (new RegExp(`(?:周末|双休日)\\s*:?\\s*${CLOSED}`).test(text)) return false
+  if (new RegExp(`周六\\s*[、和及/]?\\s*周日\\s*:?\\s*${CLOSED}`).test(text)) return false
+
+  const allDay = /周一至周日|每日|全年无休|七天|7天|24小时|7[×xX*]24/.test(text)
+  const saturdayClosed = new RegExp(`周六\\s*:?\\s*${CLOSED}`).test(text)
+  const sundayClosed = new RegExp(`周日\\s*:?\\s*${CLOSED}`).test(text)
+  const weekendMention = /周末/.test(text)
+
+  const saturdayOpen = !saturdayClosed && (allDay || weekendMention || /周六/.test(text))
+  const sundayOpen = !sundayClosed && (allDay || weekendMention || /周日/.test(text))
+  return saturdayOpen || sundayOpen
+}
+
 /** 营业时间文本是否包含周末营业信号；空值不作为“营业”。 */
 export function isWeekendOpen(openingHours: string | undefined): boolean {
-  const text = (openingHours ?? '').trim()
+  const text = normalizeOpeningHours(openingHours)
   if (!text) return false
-  if (/周末(?:不|休|闭)|周六休息|周日休息|双休日休息/.test(text)) return false
-  return /周末|周六|周日|星期六|星期天|双休日|七天|7天|每日|全年无休|24小时|7[×xX*]24/.test(text)
+  return businessSections(text).some(weekendOpenInSection)
+}
+
+function holidayOpenInSection(text: string): boolean {
+  if (new RegExp(`(?:节假日|法定假日|法定节假日)\\s*:?\\s*${CLOSED}`).test(text)) return false
+  if (/节假日|法定假日|法定节假日/.test(text)) return true
+  return /每日|全年无休|24小时|7[×xX*]24/.test(text)
 }
 
 /** 营业时间文本是否包含节假日营业信号；空值不作为“营业”。 */
 export function isHolidayOpen(openingHours: string | undefined): boolean {
-  const text = (openingHours ?? '').trim()
+  const text = normalizeOpeningHours(openingHours)
   if (!text) return false
-  if (/节假日(?:不|休|闭)|法定假日(?:不|休|闭)/.test(text)) return false
-  return /节假日|法定假日|每日|全年无休|24小时|7[×xX*]24/.test(text)
+  return businessSections(text).some(holidayOpenInSection)
 }
 
 function bankMatchesBrand(poi: BankPoi, brand: string): boolean {
