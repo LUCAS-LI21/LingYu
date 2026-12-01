@@ -92,6 +92,11 @@ watch(
 const filtered = computed(() =>
   filterPois(pois.value, { filters: filters.value, sort: sort.value }),
 )
+const openingFocus = computed<'full' | 'weekend' | 'holiday'>(() => {
+  if (filters.value.weekendOnly) return 'weekend'
+  if (filters.value.holidayOnly) return 'holiday'
+  return 'full'
+})
 const paged = computed(() => paginate(filtered.value, page.value, pageSize))
 const maxPage = computed(() => Math.max(1, Math.ceil(filtered.value.length / pageSize)))
 
@@ -209,6 +214,7 @@ async function handleNearby(payload: {
             :poi="poi"
             size="list"
             :active="poi.id === selected?.id"
+            :opening-focus="openingFocus"
             @click="selected = poi"
           />
         </div>

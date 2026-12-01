@@ -287,6 +287,13 @@ const visiblePois = computed(() =>
   filterPois(pois.value, { filters: filters.value, bounds: bounds.value }),
 )
 
+/** 周末/节假日筛选时，卡片优先展示命中的营业时间片段。 */
+const openingFocus = computed<'full' | 'weekend' | 'holiday'>(() => {
+  if (filters.value.weekendOnly) return 'weekend'
+  if (filters.value.holidayOnly) return 'holiday'
+  return 'full'
+})
+
 const selectedId = computed(() => selected.value?.id ?? null)
 
 function clearIntroFallback(): void {
@@ -692,6 +699,7 @@ function closeDetail(): void {
                 :key="poi.id"
                 :poi="poi"
                 :active="poi.id === selectedId"
+                :opening-focus="openingFocus"
                 @click="locate(poi)"
               />
               <p v-if="visiblePois.length > 60" class="pt-1 text-center text-[11px] text-ink-400">
@@ -758,6 +766,7 @@ function closeDetail(): void {
           :key="poi.id"
           :poi="poi"
           :active="poi.id === selectedId"
+          :opening-focus="openingFocus"
           @click="locate(poi)"
         />
       </div>
