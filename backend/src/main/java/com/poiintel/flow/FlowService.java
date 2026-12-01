@@ -5,6 +5,7 @@ import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 
 import org.springframework.jdbc.core.JdbcTemplate;
@@ -131,7 +132,8 @@ public class FlowService {
         if (changed != null) {
             for (String part : String.valueOf(changed).split(",")) {
                 String field = part.split("=", 2)[0].trim();
-                if (!field.isEmpty()) {
+                // 演示字段（avg_price_demo 等）不是真实来源，前台不展示
+                if (!field.isEmpty() && !field.toLowerCase(Locale.ROOT).contains("demo")) {
                     fields.add(field);
                 }
             }
@@ -140,9 +142,29 @@ public class FlowService {
         event.put("poiType", row.get("poiType"));
         event.put("changeType", row.get("changeType"));
         event.put("fields", fields);
-        event.put("operator", row.get("operator"));
+        event.put("operator", operatorLabel(row.get("operator")));
         event.put("createdAt", row.get("createdAt"));
         return event;
+    }
+
+    /** 操作人只暴露角色：写入账号名不对外，避免泄露内部账号。 */
+    private String operatorLabel(Object raw) {
+        if (raw == null) {
+            return null;
+        }
+        String value = String.valueOf(raw).trim();
+        if (value.isEmpty()) {
+            return null;
+        }
+        if ("运营".equals(value) || "系统".equals(value)) {
+            return value;
+        }
+        String lower = value.toLowerCase(Locale.ROOT);
+        if (lower.startsWith("system") || lower.contains("ingest")
+                || lower.contains("agent") || lower.contains("scheduler")) {
+            return "系统";
+        }
+        return "运营";
     }
 
     private Map<String, Object> ingest() {
@@ -161,6 +183,7 @@ public class FlowService {
         block.put("failed", longValue(row, "failed"));
         block.put("running", longValue(row, "running"));
         block.put("last", lastJob());
+        block.put("lastSuccess", lastSuccessJob());
         return block;
     }
 
@@ -175,6 +198,19 @@ public class FlowService {
                 FROM ingest_job ORDER BY id DESC LIMIT 1
                 """, ERROR_PREVIEW));
         return row;
+    }
+
+    /** 最近一次成功/部分成功任务：失败任务不覆盖它，成功后仍能看到最近一次可用结果。 */
+    private Map<String, Object> lastSuccessJob() {
+        return first(jdbcTemplate.queryForList("""
+                SELECT id, status,
+                       fetched_count  AS fetched,
+                       inserted_count AS inserted,
+                       updated_count  AS updated,
+                       DATE_FORMAT(created_at, '%Y-%m-%d %H:%i') AS createdAt
+                FROM ingest_job WHERE status IN ('success', 'partial')
+                ORDER BY id DESC LIMIT 1
+                """));
     }
 
     private Map<String, Object> hotspot() {

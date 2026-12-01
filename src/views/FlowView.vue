@@ -27,6 +27,16 @@ interface LastJob {
   createdAt: string
 }
 
+/** 最近一次成功/部分成功任务：只含任务号、状态、时间与抓取计数 */
+interface LastSuccessJob {
+  id: number
+  status: string
+  fetched: number
+  inserted: number
+  updated: number
+  createdAt: string
+}
+
 interface FlowPayload {
   generatedAt: string
   poi: {
@@ -65,6 +75,7 @@ interface FlowPayload {
     failed: number
     running: number
     last: LastJob | null
+    lastSuccess: LastSuccessJob | null
   }
   hotspot: {
     grids: number
@@ -90,6 +101,8 @@ interface Step {
   chip: { text: string; tone: Trend }
   metrics: Metric[]
   events: string[]
+  /** 采集卡片专用：最近成功/部分成功任务，渲染在失败信息下方 */
+  success?: string
   note?: string
   entry: { label: string; to: string }
   wide?: boolean
@@ -184,6 +197,28 @@ function jobEvent(job?: LastJob | null): string {
   ].join(' · ')
 }
 
+function lastSuccessEvent(job?: LastSuccessJob | null): string {
+  if (!job) return '最近成功/部分成功：暂无记录'
+  return [
+    '最近成功/部分成功',
+    `#${job.id}`,
+    job.createdAt,
+    `抓取 ${job.fetched} / 新增 ${job.inserted} / 更新 ${job.updated}`,
+  ].join(' · ')
+}
+
+/** 演示字段（avg_price_demo 等）无真实来源，前端兜底过滤；后端已先剔除。 */
+function realFields(fields?: string[]): string[] {
+  return (fields ?? []).filter((field) => !/demo/i.test(field))
+}
+
+/** 操作人只展示角色，后端已脱敏；前端对旧响应再兜底一次。 */
+function operatorLabel(operator?: string): string {
+  if (!operator) return '未记录'
+  if (operator === '运营' || operator === '系统') return operator
+  return /system|ingest|agent|scheduler/i.test(operator) ? '系统' : '运营'
+}
+
 function feedbackEvent(event?: FeedbackEvent | null, withReview = false): string {
   if (!event) return withReview ? '暂无审核记录' : '暂无反馈记录'
   const status = FEEDBACK_STATUS[event.status] ?? event.status
@@ -210,6 +245,7 @@ const steps = computed<Step[]>(() => {
         { label: '失败', value: flow?.ingest.failed },
       ],
       events: [jobEvent(job), ...(job && job.error ? [`错误摘要：${job.error}`] : [])],
+      success: lastSuccessEvent(flow?.ingest.lastSuccess),
       note: '失败任务只计入失败，不并入成功；定时任务下一轮自动重试，管理后台「触发抓取」可立即重跑。',
       entry: { label: '管理后台 · 抓取任务', to: '/admin' },
     },
@@ -308,8 +344,8 @@ const steps = computed<Step[]>(() => {
               `#${formatNumber(flow.version.lastId)}`,
               flow.version.lastChange.poiType,
               flow.version.lastChange.changeType,
-              `字段 ${flow.version.lastChange.fields.join(' / ') || '未记录'}`,
-              `操作人 ${flow.version.lastChange.operator || '未记录'}`,
+              `字段 ${realFields(flow.version.lastChange.fields).join(' / ') || '未记录'}`,
+              `操作人 ${operatorLabel(flow.version.lastChange.operator)}`,
               flow.version.lastChange.createdAt,
             ].join(' · ')
           : '暂无版本记录',
@@ -454,6 +490,13 @@ const trendClass: Record<Trend, string> = {
             :class="index === 0 ? 'text-ink-700' : ''"
           >
             {{ event }}
+          </li>
+          <li
+            v-if="step.success"
+            data-testid="flow-last-success"
+            class="break-words text-[11px] leading-relaxed text-mint-600"
+          >
+            {{ step.success }}
           </li>
         </ul>
 
