@@ -17,6 +17,11 @@ miniprogram
 # 实测证据：原始 JSON / 日志 / 截图保持原样，不做格式化
 docs/evidence
 
+# 数据补齐生成物：由 scripts/w6-*.mjs 生成，重跑会覆盖
+docs/internal/data/w6-*.md
+data/w6-*.sql
+data/w6-*.json
+
 # 生成/构建产物
 public/data/pois.json
 public/data/world-land.json

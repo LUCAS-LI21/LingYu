@@ -1,0 +1,476 @@
+{
+  "generator": "scripts/backfill-community-fields.mjs",
+  "before": {
+    "online": 3569,
+    "address": 2491,
+    "avgPrice": 1093,
+    "builtYear": 173,
+    "propertyFee": 113,
+    "developer": 248,
+    "rent": 1088
+  },
+  "summary": {
+    "changes": 22,
+    "replay": 3,
+    "refPriceCsv": 19,
+    "tiers": {
+      "exact": 940,
+      "db-phase": 5,
+      "ref-phase": 0,
+      "suffix": 67
+    },
+    "replayStats": {
+      "scanned": 2910,
+      "applied": 3,
+      "already": 2852,
+      "conflicts": 55
+    },
+    "unmatchedReasons": {
+      "notInRef": 2557,
+      "multiCommunity": 0,
+      "priceConflict": 0,
+      "risky": 0,
+      "otherAmbiguous": 0
+    }
+  },
+  "changes": [
+    {
+      "id": "osm-way-1044157178",
+      "name": "蓝湾半岛社区二期",
+      "district": "福田区",
+      "field": "avg_price",
+      "value": 79000,
+      "origin": "ref-price-csv",
+      "source": "深圳市住宅小区二手住房成交参考价格表（2021）",
+      "sourceUrl": "https://zjj.sz.gov.cn/gkmlpt/content/8/8545/mpost_8545737.html",
+      "license": "政府公开信息（署名）",
+      "prior": null,
+      "priorSource": "",
+      "tier": "db-phase",
+      "refName": "蓝湾半岛社区",
+      "file": "data/sz-reference-price-2021.csv",
+      "evidence": {
+        "file": "data/sz-reference-price-2021.csv",
+        "line": 1279,
+        "raw": "1278,福田,沙头,蓝湾半岛社区,79000"
+      }
+    },
+    {
+      "id": "osm-way-1085792763",
+      "name": "湖滨花园",
+      "district": "宝安区",
+      "field": "avg_price",
+      "value": 69500,
+      "origin": "ref-price-csv",
+      "source": "深圳市住宅小区二手住房成交参考价格表（2021）",
+      "sourceUrl": "https://zjj.sz.gov.cn/gkmlpt/content/8/8545/mpost_8545737.html",
+      "license": "政府公开信息（署名）",
+      "prior": null,
+      "priorSource": "",
+      "tier": "exact",
+      "refName": "湖滨花园",
+      "file": "data/sz-reference-price-2021.csv",
+      "evidence": {
+        "file": "data/sz-reference-price-2021.csv",
+        "line": 2375,
+        "raw": "2374,宝安,新安,湖滨花园,69500"
+      }
+    },
+    {
+      "id": "osm-way-1245285564",
+      "name": "翠景花园",
+      "district": "盐田区",
+      "field": "avg_price",
+      "value": 34300,
+      "origin": "ref-price-csv",
+      "source": "深圳市住宅小区二手住房成交参考价格表（2021）",
+      "sourceUrl": "https://zjj.sz.gov.cn/gkmlpt/content/8/8545/mpost_8545737.html",
+      "license": "政府公开信息（署名）",
+      "prior": null,
+      "priorSource": "",
+      "tier": "exact",
+      "refName": "翠景花园",
+      "file": "data/sz-reference-price-2021.csv",
+      "evidence": {
+        "file": "data/sz-reference-price-2021.csv",
+        "line": 2191,
+        "raw": "2190,盐田,海山,翠景花园,34300"
+      }
+    },
+    {
+      "id": "osm-way-1359008752",
+      "name": "美景花园",
+      "district": "光明区",
+      "field": "avg_price",
+      "value": 29000,
+      "origin": "ref-price-csv",
+      "source": "深圳市住宅小区二手住房成交参考价格表（2021）",
+      "sourceUrl": "https://zjj.sz.gov.cn/gkmlpt/content/8/8545/mpost_8545737.html",
+      "license": "政府公开信息（署名）",
+      "prior": null,
+      "priorSource": "",
+      "tier": "exact",
+      "refName": "美景花园",
+      "file": "data/sz-reference-price-2021.csv",
+      "evidence": {
+        "file": "data/sz-reference-price-2021.csv",
+        "line": 3542,
+        "raw": "3541,光明,光明,美景花园,29000"
+      }
+    },
+    {
+      "id": "osm-way-1362813898",
+      "name": "金竹园",
+      "district": "南山区",
+      "field": "avg_price",
+      "value": 78500,
+      "origin": "ref-price-csv",
+      "source": "深圳市住宅小区二手住房成交参考价格表（2021）",
+      "sourceUrl": "https://zjj.sz.gov.cn/gkmlpt/content/8/8545/mpost_8545737.html",
+      "license": "政府公开信息（署名）",
+      "prior": null,
+      "priorSource": "",
+      "tier": "exact",
+      "refName": "金竹园小区",
+      "file": "data/sz-reference-price-2021.csv",
+      "evidence": {
+        "file": "data/sz-reference-price-2021.csv",
+        "line": 1890,
+        "raw": "1889,南山,招商,金竹园小区,78500"
+      }
+    },
+    {
+      "id": "osm-way-1380264352",
+      "name": "依山居",
+      "district": "福田区",
+      "field": "avg_price",
+      "value": 65200,
+      "origin": "ref-price-csv",
+      "source": "深圳市住宅小区二手住房成交参考价格表（2021）",
+      "sourceUrl": "https://zjj.sz.gov.cn/gkmlpt/content/8/8545/mpost_8545737.html",
+      "license": "政府公开信息（署名）",
+      "prior": null,
+      "priorSource": "",
+      "tier": "exact",
+      "refName": "依山居",
+      "file": "data/sz-reference-price-2021.csv",
+      "evidence": {
+        "file": "data/sz-reference-price-2021.csv",
+        "line": 933,
+        "raw": "932,福田,华富,依山居,65200"
+      }
+    },
+    {
+      "id": "osm-way-1432741935",
+      "name": "海岸明珠",
+      "district": "南山区",
+      "field": "avg_price",
+      "value": 97900,
+      "origin": "ref-price-csv",
+      "source": "深圳市住宅小区二手住房成交参考价格表（2021）",
+      "sourceUrl": "https://zjj.sz.gov.cn/gkmlpt/content/8/8545/mpost_8545737.html",
+      "license": "政府公开信息（署名）",
+      "prior": null,
+      "priorSource": "",
+      "tier": "suffix",
+      "refName": "海岸明珠园",
+      "file": "data/sz-reference-price-2021.csv",
+      "evidence": {
+        "file": "data/sz-reference-price-2021.csv",
+        "line": 1965,
+        "raw": "1964,南山,粤海,海岸明珠园,97900"
+      }
+    },
+    {
+      "id": "osm-way-1435560332",
+      "name": "宝安·碧海名园",
+      "district": "宝安区",
+      "field": "avg_price",
+      "value": 61800,
+      "origin": "ref-price-csv",
+      "source": "深圳市住宅小区二手住房成交参考价格表（2021）",
+      "sourceUrl": "https://zjj.sz.gov.cn/gkmlpt/content/8/8545/mpost_8545737.html",
+      "license": "政府公开信息（署名）",
+      "prior": null,
+      "priorSource": "",
+      "tier": "exact",
+      "refName": "碧海名园",
+      "file": "data/sz-reference-price-2021.csv",
+      "evidence": {
+        "file": "data/sz-reference-price-2021.csv",
+        "line": 2525,
+        "raw": "2524,宝安,西乡,碧海名园,61800"
+      }
+    },
+    {
+      "id": "osm-way-1442268724",
+      "name": "天源大厦",
+      "district": "南山区",
+      "field": "avg_price",
+      "value": 50900,
+      "origin": "ref-price-csv",
+      "source": "深圳市住宅小区二手住房成交参考价格表（2021）",
+      "sourceUrl": "https://zjj.sz.gov.cn/gkmlpt/content/8/8545/mpost_8545737.html",
+      "license": "政府公开信息（署名）",
+      "prior": null,
+      "priorSource": "",
+      "tier": "exact",
+      "refName": "南山天源大厦",
+      "file": "data/sz-reference-price-2021.csv",
+      "evidence": {
+        "file": "data/sz-reference-price-2021.csv",
+        "line": 1610,
+        "raw": "1609,南山,南山,南山天源大厦,50900"
+      }
+    },
+    {
+      "id": "osm-way-1448591056",
+      "name": "安柏丽晶",
+      "district": "福田区",
+      "field": "avg_price",
+      "value": 86000,
+      "origin": "ref-price-csv",
+      "source": "深圳市住宅小区二手住房成交参考价格表（2021）",
+      "sourceUrl": "https://zjj.sz.gov.cn/gkmlpt/content/8/8545/mpost_8545737.html",
+      "license": "政府公开信息（署名）",
+      "prior": null,
+      "priorSource": "",
+      "tier": "suffix",
+      "refName": "安柏丽晶园",
+      "file": "data/sz-reference-price-2021.csv",
+      "evidence": {
+        "file": "data/sz-reference-price-2021.csv",
+        "line": 980,
+        "raw": "979,福田,莲花,安柏丽晶园,86000"
+      }
+    },
+    {
+      "id": "osm-way-231405497",
+      "name": "城市山谷",
+      "district": "南山区",
+      "field": "address",
+      "value": "南山区南山沙河西路2029号",
+      "origin": "replay",
+      "source": "深圳市政府数据开放平台-小区租赁参考价格",
+      "sourceUrl": "https://opendata.sz.gov.cn/data/dataSet/toDataDetails/29200_01903546",
+      "license": "政府公开信息（署名）",
+      "prior": "",
+      "file": "data/rent-reference.sql"
+    },
+    {
+      "id": "osm-way-314324668",
+      "name": "滨苑住宅小区",
+      "district": "罗湖区",
+      "field": "avg_price",
+      "value": 63800,
+      "origin": "ref-price-csv",
+      "source": "深圳市住宅小区二手住房成交参考价格表（2021）",
+      "sourceUrl": "https://zjj.sz.gov.cn/gkmlpt/content/8/8545/mpost_8545737.html",
+      "license": "政府公开信息（署名）",
+      "prior": null,
+      "priorSource": "",
+      "tier": "exact",
+      "refName": "滨苑小区",
+      "file": "data/sz-reference-price-2021.csv",
+      "evidence": {
+        "file": "data/sz-reference-price-2021.csv",
+        "line": 205,
+        "raw": "204,罗湖,桂园,滨苑小区,63800"
+      }
+    },
+    {
+      "id": "osm-way-456822255",
+      "name": "兰园",
+      "district": "南山区",
+      "field": "avg_price",
+      "value": 69000,
+      "origin": "ref-price-csv",
+      "source": "深圳市住宅小区二手住房成交参考价格表（2021）",
+      "sourceUrl": "https://zjj.sz.gov.cn/gkmlpt/content/8/8545/mpost_8545737.html",
+      "license": "政府公开信息（署名）",
+      "prior": null,
+      "priorSource": "",
+      "tier": "exact",
+      "refName": "兰园小区",
+      "file": "data/sz-reference-price-2021.csv",
+      "evidence": {
+        "file": "data/sz-reference-price-2021.csv",
+        "line": 1895,
+        "raw": "1894,南山,招商,兰园小区,69000"
+      }
+    },
+    {
+      "id": "osm-way-498495861",
+      "name": "汇金家园",
+      "district": "南山区",
+      "field": "avg_price",
+      "value": 74600,
+      "origin": "ref-price-csv",
+      "source": "深圳市住宅小区二手住房成交参考价格表（2021）",
+      "sourceUrl": "https://zjj.sz.gov.cn/gkmlpt/content/8/8545/mpost_8545737.html",
+      "license": "政府公开信息（署名）",
+      "prior": null,
+      "priorSource": "",
+      "tier": "exact",
+      "refName": "南山汇金家园",
+      "file": "data/sz-reference-price-2021.csv",
+      "evidence": {
+        "file": "data/sz-reference-price-2021.csv",
+        "line": 1478,
+        "raw": "1477,南山,南头,南山汇金家园,74600"
+      }
+    },
+    {
+      "id": "osm-way-508770216",
+      "name": "中港城",
+      "district": "福田区",
+      "field": "avg_price",
+      "value": 88500,
+      "origin": "ref-price-csv",
+      "source": "深圳市住宅小区二手住房成交参考价格表（2021）",
+      "sourceUrl": "https://zjj.sz.gov.cn/gkmlpt/content/8/8545/mpost_8545737.html",
+      "license": "政府公开信息（署名）",
+      "prior": null,
+      "priorSource": "",
+      "tier": "exact",
+      "refName": "福田中港城",
+      "file": "data/sz-reference-price-2021.csv",
+      "evidence": {
+        "file": "data/sz-reference-price-2021.csv",
+        "line": 723,
+        "raw": "722,福田,福保,福田中港城,88500"
+      }
+    },
+    {
+      "id": "osm-way-533912131",
+      "name": "松坪村竹苑",
+      "district": "南山区",
+      "field": "address",
+      "value": "松坪街3号",
+      "origin": "replay",
+      "source": "深圳市政府数据开放平台-小区租赁参考价格",
+      "sourceUrl": "https://opendata.sz.gov.cn/data/dataSet/toDataDetails/29200_01903546",
+      "license": "政府公开信息（署名）",
+      "prior": "",
+      "file": "data/rent-reference.sql"
+    },
+    {
+      "id": "osm-way-533912133",
+      "name": "松坪村兰苑",
+      "district": "南山区",
+      "field": "address",
+      "value": "南山区科技园北区松坪山六号路",
+      "origin": "replay",
+      "source": "深圳市政府数据开放平台-小区租赁参考价格",
+      "sourceUrl": "https://opendata.sz.gov.cn/data/dataSet/toDataDetails/29200_01903546",
+      "license": "政府公开信息（署名）",
+      "prior": "",
+      "file": "data/rent-reference.sql"
+    },
+    {
+      "id": "osm-way-545225954",
+      "name": "东海花园一期",
+      "district": "福田区",
+      "field": "avg_price",
+      "value": 127800,
+      "origin": "ref-price-csv",
+      "source": "深圳市住宅小区二手住房成交参考价格表（2021）",
+      "sourceUrl": "https://zjj.sz.gov.cn/gkmlpt/content/8/8545/mpost_8545737.html",
+      "license": "政府公开信息（署名）",
+      "prior": null,
+      "priorSource": "",
+      "tier": "db-phase",
+      "refName": "东海花园",
+      "file": "data/sz-reference-price-2021.csv",
+      "evidence": {
+        "file": "data/sz-reference-price-2021.csv",
+        "line": 1326,
+        "raw": "1325,福田,香蜜湖,东海花园,127800"
+      }
+    },
+    {
+      "id": "osm-way-691162600",
+      "name": "长安花园",
+      "district": "福田区",
+      "field": "avg_price",
+      "value": 100000,
+      "origin": "ref-price-csv",
+      "source": "深圳市住宅小区二手住房成交参考价格表（2021）",
+      "sourceUrl": "https://zjj.sz.gov.cn/gkmlpt/content/8/8545/mpost_8545737.html",
+      "license": "政府公开信息（署名）",
+      "prior": null,
+      "priorSource": "",
+      "tier": "exact",
+      "refName": "长安花园",
+      "file": "data/sz-reference-price-2021.csv",
+      "evidence": {
+        "file": "data/sz-reference-price-2021.csv",
+        "line": 1426,
+        "raw": "1425,福田,园岭,长安花园,100000"
+      }
+    },
+    {
+      "id": "osm-way-746884063",
+      "name": "水木丹华",
+      "district": "南山区",
+      "field": "avg_price",
+      "value": 85200,
+      "origin": "ref-price-csv",
+      "source": "深圳市住宅小区二手住房成交参考价格表（2021）",
+      "sourceUrl": "https://zjj.sz.gov.cn/gkmlpt/content/8/8545/mpost_8545737.html",
+      "license": "政府公开信息（署名）",
+      "prior": null,
+      "priorSource": "",
+      "tier": "suffix",
+      "refName": "水木丹华园",
+      "file": "data/sz-reference-price-2021.csv",
+      "evidence": {
+        "file": "data/sz-reference-price-2021.csv",
+        "line": 2090,
+        "raw": "2089,南山,桃源,水木丹华园,85200"
+      }
+    },
+    {
+      "id": "osm-way-819859519",
+      "name": "益田花园一期",
+      "district": "福田区",
+      "field": "avg_price",
+      "value": 75200,
+      "origin": "ref-price-csv",
+      "source": "深圳市住宅小区二手住房成交参考价格表（2021）",
+      "sourceUrl": "https://zjj.sz.gov.cn/gkmlpt/content/8/8545/mpost_8545737.html",
+      "license": "政府公开信息（署名）",
+      "prior": null,
+      "priorSource": "",
+      "tier": "db-phase",
+      "refName": "益田花园",
+      "file": "data/sz-reference-price-2021.csv",
+      "evidence": {
+        "file": "data/sz-reference-price-2021.csv",
+        "line": 770,
+        "raw": "769,福田,福保,益田花园,75200"
+      }
+    },
+    {
+      "id": "osm-way-839528281",
+      "name": "赛龙豪轩一期",
+      "district": "龙华区",
+      "field": "avg_price",
+      "value": 42700,
+      "origin": "ref-price-csv",
+      "source": "深圳市住宅小区二手住房成交参考价格表（2021）",
+      "sourceUrl": "https://zjj.sz.gov.cn/gkmlpt/content/8/8545/mpost_8545737.html",
+      "license": "政府公开信息（署名）",
+      "prior": null,
+      "priorSource": "",
+      "tier": "db-phase",
+      "refName": "赛龙豪轩",
+      "file": "data/sz-reference-price-2021.csv",
+      "evidence": {
+        "file": "data/sz-reference-price-2021.csv",
+        "line": 3439,
+        "raw": "3438,龙华,龙华,赛龙豪轩,42700"
+      }
+    }
+  ]
+}
