@@ -59,9 +59,10 @@ test.describe('菜单信息架构', () => {
       await page.getByTestId('nav-link-console').click()
     }
 
+    // toast 2.6s 后消失，先断言再检查路由/标题，避免并行负载下被挤掉
+    await expect(page.getByTestId('toast').last()).toContainText('需要运营账号')
     await expect(page).toHaveURL(/\/admin$/)
     await expect(page.getByRole('heading', { name: '管理后台登录' })).toBeVisible()
-    await expect(page.getByTestId('toast').last()).toContainText('需要运营账号')
     await expect(page.getByText('待审核反馈')).toBeHidden()
 
     // 审核队列同样应落到登录面板
@@ -74,9 +75,9 @@ test.describe('菜单信息架构', () => {
       await page.getByTestId('nav-child-review').click()
     }
 
+    await expect(page.getByTestId('toast').last()).toContainText('需要运营账号')
     await expect(page).toHaveURL(/\/admin$/)
     await expect(page.getByRole('heading', { name: '管理后台登录' })).toBeVisible()
-    await expect(page.getByTestId('toast').last()).toContainText('需要运营账号')
   })
 })
 

@@ -57,20 +57,31 @@ async function pinBoxes(page: Page): Promise<PinBox[]> {
   )
 }
 
-/** 选一个不被左右面板/底部列表遮挡的点位。 */
+/** 选一个中心点未被左右面板、顶部 AI 查询条等浮层遮挡的点位。 */
 async function pickFreePin(page: Page, map: Locator): Promise<PinBox> {
   const box = await map.boundingBox()
   if (!box) throw new Error('地图未渲染')
   const boxes = await pinBoxes(page)
-  const pin = boxes.find(
+  const candidates = boxes.filter(
     (item) =>
       item.x > box.x + box.width * 0.28 &&
       item.x < box.x + box.width * 0.7 &&
       item.y > box.y + box.height * 0.12 &&
       item.y < box.y + box.height * 0.58,
   )
-  if (!pin) throw new Error('视野内没有可选点位')
-  return pin
+  for (const pin of candidates) {
+    // 命中测试：中心点必须落在该 marker 自身，否则会被浮层拦截点击
+    const free = await page.evaluate(
+      ({ index, x, y }) => {
+        const node = document.querySelectorAll('.poi-pin')[index]
+        const hit = document.elementFromPoint(x, y)
+        return Boolean(node && hit && (hit === node || node.contains(hit)))
+      },
+      { index: boxes.indexOf(pin), x: pin.x + pin.width / 2, y: pin.y + pin.height / 2 },
+    )
+    if (free) return pin
+  }
+  throw new Error('视野内没有未被浮层遮挡的点位')
 }
 
 test.describe('地图交互', () => {
