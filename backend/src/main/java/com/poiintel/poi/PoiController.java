@@ -15,10 +15,13 @@ import org.springframework.web.bind.annotation.RestController;
 import com.poiintel.admin.QueryLogService;
 import com.poiintel.common.ApiResult;
 
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
 
 @RestController
 @RequestMapping("/api/v1")
+@Tag(name = "poi", description = "公开查询：点位、统计、热点、待定位小区、存量用地")
 @RequiredArgsConstructor
 public class PoiController {
 
@@ -28,6 +31,7 @@ public class PoiController {
     private final JdbcTemplate jdbcTemplate;
     private final com.poiintel.common.AnonymousRateLimiter rateLimiter;
 
+    @Operation(summary = "健康检查", description = "返回 status 与 db，供探活与容器健康检查使用。")
     @GetMapping("/health")
     public ApiResult<Map<String, Object>> health() {
         Integer one = jdbcTemplate.queryForObject("SELECT 1", Integer.class);
@@ -35,6 +39,7 @@ public class PoiController {
     }
 
     /** 接口元信息：返回常量与接口清单，供客户端自描述。 */
+    @Operation(summary = "接口元信息", description = "返回坐标约定、鉴权方式与公开接口清单，供客户端自描述。")
     @GetMapping("/meta")
     public ApiResult<Map<String, Object>> meta() {
         Map<String, Object> coord = new java.util.LinkedHashMap<>();
@@ -84,6 +89,7 @@ public class PoiController {
         return item;
     }
 
+    @Operation(summary = "POI 列表/地图查询", description = "支持类型、关键词、区、价格/年份区间、bbox、排序与分页；lite=true 只返回列表需要的字段。")
     @GetMapping("/pois")
     public ApiResult<PoiService.PageResult> list(
             @RequestParam(required = false) String types,
@@ -138,6 +144,7 @@ public class PoiController {
         return ApiResult.ok(result);
     }
 
+    @Operation(summary = "周边银行（球面距离）", description = "以 WGS-84 坐标为中心按 ST_Distance_Sphere 过滤，半径 0~20000 米，limit 上限 200。")
     @GetMapping("/pois/nearby")
     public ApiResult<Map<String, Object>> nearby(
             @RequestParam double lng,
@@ -161,12 +168,14 @@ public class PoiController {
         return ApiResult.ok(Map.of("items", items, "total", items.size()));
     }
 
+    @Operation(summary = "POI 详情", description = "已关闭网点不在视图内；点位不存在时返回业务错误码。")
     @GetMapping("/pois/{id}")
     public ApiResult<PoiRow> detail(@PathVariable String id) {
         return ApiResult.ok(poiService.detail(id));
     }
 
     /** 查询热点（公开）：query_log 聚合的热门网格。 */
+    @Operation(summary = "热点排行（公开）", description = "近 7 日热门搜索词与网格热度，keywords 供前台展示，网格明细供运营使用。")
     @GetMapping("/hotspots")
     public ApiResult<Map<String, Object>> hotspots(
             @RequestParam(defaultValue = "8") int limit) {
@@ -206,6 +215,7 @@ public class PoiController {
     }
 
     /** 字段级来源：各字段最后的写入方。 */
+    @Operation(summary = "字段级来源", description = "返回每个字段的写入方、来源链接与更新时间，用于溯源。")
     @GetMapping("/pois/{id}/sources")
     public ApiResult<java.util.List<Map<String, Object>>> sources(@PathVariable String id) {
         return ApiResult.ok(jdbcTemplate.queryForList("""
@@ -215,6 +225,7 @@ public class PoiController {
     }
 
     /** 待定位小区名录（有名称地址、缺坐标）；定位经高德外链，不解析不存储坐标。 */
+    @Operation(summary = "待定位小区名录", description = "有名称地址、缺坐标的小区；可按区/关键词筛选并分页。")
     @GetMapping("/community-pending")
     public ApiResult<Map<String, Object>> communityPending(
             @RequestParam(required = false) String district,
@@ -254,6 +265,7 @@ public class PoiController {
     }
 
     /** 待定位小区的地图初始中心（按区给一个近似中心，含 GCJ 版） */
+    @Operation(summary = "待定位小区地图中心", description = "按区返回近似中心坐标，附 GCJ-02 版本供高德底图使用。")
     @GetMapping("/community-pending/hint")
     public ApiResult<Map<String, Object>> communityPendingHint(
             @RequestParam(required = false) String district) {
@@ -261,6 +273,7 @@ public class PoiController {
     }
 
     /** 用户提交坐标（众包）：进待审队列，管理员通过后转正。 */
+    @Operation(summary = "提交小区坐标（众包）", description = "匿名可写，按 IP 限流；提交进入待审队列，管理员通过后才写回主表。")
     @PostMapping("/community-pending/{id}/locate")
     public ApiResult<Map<String, Object>> locate(
             @PathVariable String id,
@@ -289,6 +302,7 @@ public class PoiController {
     }
 
     /** 反向关联：某银行网点周边的小区，按球面距离升序。 */
+    @Operation(summary = "某点位周边小区", description = "反向关联查询，按球面距离升序返回小区名称、距离、均价与建成年份。")
     @GetMapping("/pois/{id}/nearby-communities")
     public ApiResult<Map<String, Object>> nearbyCommunities(
             @PathVariable String id,
@@ -319,6 +333,7 @@ public class PoiController {
     }
 
     /** 最近 N 家银行，按球面距离升序；默认半径 5km，无结果返回空列表。 */
+    @Operation(summary = "最近 N 家银行", description = "默认半径 5000 米、返回 3 家，按球面距离升序；无结果返回空列表。")
     @GetMapping("/pois/{id}/nearest-banks")
     public ApiResult<Map<String, Object>> nearestBanks(
             @PathVariable String id,
@@ -349,6 +364,7 @@ public class PoiController {
     }
 
     /** 存量住宅用地（宗地级）：政府开放数据旁证，独立查询。 */
+    @Operation(summary = "存量住宅用地", description = "深圳市政府开放数据的宗地级旁证，可按区筛选，按供地时间倒序。")
     @GetMapping("/land-parcels")
     public ApiResult<Map<String, Object>> landParcels(
             @RequestParam(required = false) String district,
@@ -367,6 +383,7 @@ public class PoiController {
         return ApiResult.ok(result);
     }
 
+    @Operation(summary = "聚合统计", description = "品牌 Top8、价格分桶与 2km 网格密度，供图表页使用。")
     @GetMapping("/stats")
     public ApiResult<Map<String, Object>> stats() {
         return ApiResult.ok(poiService.stats());

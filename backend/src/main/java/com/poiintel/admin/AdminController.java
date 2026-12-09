@@ -15,10 +15,15 @@ import org.springframework.web.bind.annotation.RestController;
 import com.poiintel.auth.AuthService;
 import com.poiintel.common.ApiResult;
 
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.security.SecurityRequirement;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
 
 @RestController
 @RequestMapping("/api/v1/admin")
+@Tag(name = "admin", description = "运营接口（需 Bearer token）")
+@SecurityRequirement(name = "bearerAuth")
 @RequiredArgsConstructor
 public class AdminController {
 
@@ -37,11 +42,13 @@ public class AdminController {
         return "unknown";
     }
 
+    @Operation(summary = "运营概览", description = "待审反馈、任务成功/失败/运行数、热点网格数、版本数与平均新鲜度（小时）。")
     @GetMapping("/overview")
     public ApiResult<Map<String, Object>> overview() {
         return ApiResult.ok(adminService.overview());
     }
 
+    @Operation(summary = "反馈列表", description = "按状态分页查询，默认只看待审；size 上限 100。")
     @GetMapping("/feedback")
     public ApiResult<Map<String, Object>> feedback(
             @RequestParam(required = false, defaultValue = "pending") String status,
@@ -50,6 +57,7 @@ public class AdminController {
         return ApiResult.ok(adminService.feedbackPage(status, page, Math.min(Math.max(size, 1), 100)));
     }
 
+    @Operation(summary = "采纳反馈并生效", description = "写 poi_version 并同步主表。新增点位先入待定位暂存表，再围绕锚点重抓 OSM；审核人取自 token 主体。")
     @PostMapping("/feedback/{code}/approve")
     public ApiResult<Map<String, Object>> approve(
             @PathVariable String code,
@@ -98,6 +106,7 @@ public class AdminController {
         return ApiResult.ok(result);
     }
 
+    @Operation(summary = "驳回反馈", description = "记录审核人与驳回说明，不改主表数据。")
     @PostMapping("/feedback/{code}/reject")
     public ApiResult<Map<String, Object>> reject(
             @PathVariable String code,
@@ -108,6 +117,7 @@ public class AdminController {
     }
 
     /** 关闭为单向操作，提供恢复入口 */
+    @Operation(summary = "重新开启网点", description = "关闭是单向操作，通过本接口恢复为营业状态并记版本。")
     @PostMapping("/pois/{id}/reopen")
     public ApiResult<Map<String, Object>> reopen(
             @PathVariable String id,
@@ -116,17 +126,20 @@ public class AdminController {
     }
 
     /** 导入政府开放数据（L1）：官方文件按列映射后提交，来源可追溯。 */
+    @Operation(summary = "导入政府开放数据（L1）", description = "官方文件按列映射后提交，逐行记录来源与许可，来源可追溯。")
     @PostMapping("/import")
     public ApiResult<Map<String, Object>> importPois(@RequestBody ImportService.Request request) {
         return ApiResult.ok(importService.importRows(request));
     }
 
     /** 导入无坐标网点到暂存表；无坐标不写 poi_bank。 */
+    @Operation(summary = "导入无坐标网点到暂存表", description = "缺坐标的网点只入暂存表，不写 poi_bank，待人工定位后转正。")
     @PostMapping("/pending/import")
     public ApiResult<Map<String, Object>> importPending(@RequestBody PendingBankService.Request request) {
         return ApiResult.ok(pendingBankService.importRows(request));
     }
 
+    @Operation(summary = "待定位网点列表", description = "按状态与条数查询暂存表，统一返回 {items,total,limit}。")
     @GetMapping("/pending")
     public ApiResult<Map<String, Object>> pending(
             @RequestParam(required = false) String status,
@@ -141,6 +154,7 @@ public class AdminController {
     }
 
     /** 驳回待定位小区 */
+    @Operation(summary = "驳回待定位小区", description = "记录驳回原因，不写小区主表。")
     @PostMapping("/community-pending/{id}/reject")
     public ApiResult<Map<String, Object>> rejectCommunityPending(
             @PathVariable String id,
@@ -151,6 +165,7 @@ public class AdminController {
     }
 
     /** 人工确认坐标后转正 */
+    @Operation(summary = "暂存网点转正", description = "给定 lng/lat 后写入 poi_bank 并记版本，审核人取自 token 主体。")
     @PostMapping("/pending/{id}/promote")
     public ApiResult<Map<String, Object>> promote(
             @PathVariable long id,
@@ -163,6 +178,7 @@ public class AdminController {
     // ---------- 待定位小区：众包坐标 ----------
 
     /** 管理员标注坐标：直接转正；用户提交走审核队列。 */
+    @Operation(summary = "管理员标注小区坐标", description = "管理员标注直接转正并写版本；用户提交需走 coordinate-submissions 审核队列。")
     @PostMapping("/community-pending/{id}/locate")
     public ApiResult<Map<String, Object>> locateCommunity(
             @PathVariable String id,
@@ -176,6 +192,7 @@ public class AdminController {
     }
 
     /** 用户提交的坐标（默认只看待审） */
+    @Operation(summary = "用户坐标提交列表", description = "默认只看待审，可按状态与条数过滤。")
     @GetMapping("/coordinate-submissions")
     public ApiResult<List<Map<String, Object>>> coordinateSubmissions(
             @RequestParam(required = false, defaultValue = "pending") String status,
@@ -183,6 +200,7 @@ public class AdminController {
         return ApiResult.ok(communityLocateService.submissions(status, limit));
     }
 
+    @Operation(summary = "通过坐标提交", description = "审核通过后写回小区坐标并记版本，审核人取自 token 主体。")
     @PostMapping("/coordinate-submissions/{id}/approve")
     public ApiResult<Map<String, Object>> approveCoordinate(
             @PathVariable long id,
@@ -190,6 +208,7 @@ public class AdminController {
         return ApiResult.ok(communityLocateService.approve(id, reviewerOf(authorization)));
     }
 
+    @Operation(summary = "驳回坐标提交", description = "记录审核结果，不修改小区坐标。")
     @PostMapping("/coordinate-submissions/{id}/reject")
     public ApiResult<Map<String, Object>> rejectCoordinate(
             @PathVariable long id,
@@ -197,6 +216,7 @@ public class AdminController {
         return ApiResult.ok(communityLocateService.reject(id, reviewerOf(authorization)));
     }
 
+    @Operation(summary = "抓取任务列表", description = "按页查询 OSM 抓取任务，size 上限 100。")
     @GetMapping("/jobs")
     public ApiResult<Map<String, Object>> jobs(
             @RequestParam(required = false, defaultValue = "1") int page,
@@ -205,6 +225,7 @@ public class AdminController {
     }
 
     /** 手动触发 OSM 采集：默认福田中心区范围。 */
+    @Operation(summary = "手动触发 OSM 抓取", description = "默认福田中心区范围（22.520~22.560N，114.030~114.090E）；同步执行并返回 jobId，任务被占用时返回错误码。")
     @PostMapping("/jobs")
     public ApiResult<Map<String, Object>> createJob(@RequestBody(required = false) Map<String, Object> body) {
         double south = number(body, "south", 22.520);
@@ -219,11 +240,13 @@ public class AdminController {
         return ApiResult.ok(Map.of("jobId", jobId, "status", "pending"));
     }
 
+    @Operation(summary = "热点排行（后台）", description = "网格维度热度明细，含优先级与查询量，仅运营使用。")
     @GetMapping("/hotspots")
     public ApiResult<List<Map<String, Object>>> hotspots() {
         return ApiResult.ok(adminService.hotspots());
     }
 
+    @Operation(summary = "重算热点", description = "热度 = query_count + 2 × zero_result_count，按天聚合后写 hot_region。")
     @PostMapping("/hotspots/recompute")
     public ApiResult<Map<String, Object>> recompute() {
         return ApiResult.ok(adminService.recomputeHotspots());

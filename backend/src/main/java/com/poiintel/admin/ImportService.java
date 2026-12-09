@@ -13,6 +13,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 
+import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.RequiredArgsConstructor;
 
 /**
@@ -36,6 +37,8 @@ public class ImportService {
     private final JdbcTemplate jdbcTemplate;
     private final ObjectMapper objectMapper;
 
+    /** 显式命名：避免同名 Request/Row 记录在 OpenAPI 里互相覆盖 */
+    @Schema(name = "GovernmentImportRow", description = "政府开放数据导入行，按列映射；lng/lat 为 WGS-84")
     public record Row(
             String id,
             String name,
@@ -54,6 +57,7 @@ public class ImportService {
             Integer waterSavingYear) {
     }
 
+    @Schema(name = "GovernmentImportRequest", description = "政府开放数据导入请求；默认只补空字段，overwrite=true 才覆盖")
     public record Request(String source, String license, String type, Boolean overwrite, Boolean enrich,
             List<Row> rows) {
     }

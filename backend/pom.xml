@@ -20,6 +20,8 @@
   <properties>
     <java.version>17</java.version>
     <mybatis-plus.version>3.5.5</mybatis-plus.version>
+    <!-- springdoc 2.3.x 对应 Spring Boot 3.2；OpenAPI 3 文档由运行时注解生成 -->
+    <springdoc.version>2.3.0</springdoc.version>
   </properties>
 
   <dependencies>
@@ -39,6 +41,13 @@
     <dependency>
       <groupId>org.springframework.boot</groupId>
       <artifactId>spring-boot-starter-actuator</artifactId>
+    </dependency>
+
+    <!-- OpenAPI 3 文档：/v3/api-docs（JSON）与 /swagger-ui.html，接口清单由注解唯一生成 -->
+    <dependency>
+      <groupId>org.springdoc</groupId>
+      <artifactId>springdoc-openapi-starter-webmvc-ui</artifactId>
+      <version>${springdoc.version}</version>
     </dependency>
 
     <dependency>

@@ -9,6 +9,7 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.RequiredArgsConstructor;
 
 /** 待定位网点暂存：无坐标数据不写入 poi_bank，待补全坐标后再转正。 */
@@ -18,9 +19,12 @@ public class PendingBankService {
 
     private final JdbcTemplate jdbcTemplate;
 
+    /** 显式命名：避免同名 Request/Row 记录在 OpenAPI 里互相覆盖 */
+    @Schema(name = "PendingBankImportRow", description = "待定位网点行；无坐标，不含 lng/lat")
     public record Row(String name, String address, String phone, String openingHours, String district) {
     }
 
+    @Schema(name = "PendingBankImportRequest", description = "无坐标网点导入请求；只入暂存表，不写 poi_bank")
     public record Request(String source, String sourceUrl, List<Row> rows) {
     }
 
