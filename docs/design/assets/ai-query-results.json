@@ -1,0 +1,145 @@
+[
+  {
+    "query": "福田区周末营业、有保管箱的建行",
+    "engine": "rule",
+    "confidence": 0.85,
+    "explanation": "解析为：福田区 + 建设银行 + 保管箱 + 周末营业",
+    "filters": {
+      "district": "福田区",
+      "brand": "中国建设银行",
+      "serviceTypes": ["保管箱"],
+      "openingHours": {
+        "weekend": true,
+        "holiday": false
+      }
+    },
+    "unsupported": []
+  },
+  {
+    "query": "南山区的招行ATM",
+    "engine": "rule",
+    "confidence": 0.75,
+    "explanation": "解析为：南山区 + 招商银行 + ATM",
+    "filters": {
+      "district": "南山区",
+      "brand": "招商银行",
+      "branchType": "atm"
+    },
+    "unsupported": []
+  },
+  {
+    "query": "罗湖有对公业务的工行网点",
+    "engine": "rule",
+    "confidence": 0.85,
+    "explanation": "解析为：罗湖区 + 工商银行 + 网点 + 对公",
+    "filters": {
+      "district": "罗湖区",
+      "brand": "中国工商银行",
+      "branchType": "branch",
+      "serviceTypes": ["对公"]
+    },
+    "unsupported": []
+  },
+  {
+    "query": "宝安 5 万以下的小区",
+    "engine": "rule",
+    "confidence": 0.65,
+    "explanation": "解析为：宝安区 + 5 万以下",
+    "filters": {
+      "district": "宝安区",
+      "priceRange": {
+        "min": 0,
+        "max": 50000
+      }
+    },
+    "unsupported": []
+  },
+  {
+    "query": "2015 年后建成的龙华区小区",
+    "engine": "rule",
+    "confidence": 0.65,
+    "explanation": "解析为：龙华区 + 2015 年后建成",
+    "filters": {
+      "district": "龙华区",
+      "yearRange": {
+        "min": 2015
+      }
+    },
+    "unsupported": []
+  },
+  {
+    "query": "福田区均价 5 到 7 万、2005 年前建成",
+    "engine": "rule",
+    "confidence": 0.75,
+    "explanation": "解析为：福田区 + 5 万–7 万 + 2005 年前建成",
+    "filters": {
+      "district": "福田区",
+      "priceRange": {
+        "min": 50000,
+        "max": 70000
+      },
+      "yearRange": {
+        "max": 2005
+      }
+    },
+    "unsupported": []
+  },
+  {
+    "query": "中国银行的 VIP 网点，节假日营业",
+    "engine": "rule",
+    "confidence": 0.85,
+    "explanation": "解析为：中国银行 + 网点 + VIP + 节假日营业",
+    "filters": {
+      "brand": "中国银行",
+      "branchType": "branch",
+      "serviceTypes": ["VIP"],
+      "openingHours": {
+        "weekend": false,
+        "holiday": true
+      }
+    },
+    "unsupported": []
+  },
+  {
+    "query": "龙岗区有保管箱的建行ATM",
+    "engine": "rule",
+    "confidence": 0.85,
+    "explanation": "解析为：龙岗区 + 建设银行 + ATM + 保管箱",
+    "filters": {
+      "district": "龙岗区",
+      "brand": "中国建设银行",
+      "branchType": "atm",
+      "serviceTypes": ["保管箱"]
+    },
+    "unsupported": []
+  },
+  {
+    "query": "盐田区 11 万以上、2010 年以后的小区",
+    "engine": "rule",
+    "confidence": 0.75,
+    "explanation": "解析为：盐田区 + 11 万以上 + 2010 年后建成",
+    "filters": {
+      "district": "盐田区",
+      "priceRange": {
+        "min": 110000
+      },
+      "yearRange": {
+        "min": 2010
+      }
+    },
+    "unsupported": []
+  },
+  {
+    "query": "坪山区邮储银行的对私业务网点",
+    "engine": "rule",
+    "confidence": 0.85,
+    "explanation": "解析为：坪山区 + 邮储银行 + 网点 + 对私",
+    "filters": {
+      "district": "坪山区",
+      "brand": "中国邮政储蓄银行",
+      "branchType": "branch",
+      "serviceTypes": ["对私"]
+    },
+    "unsupported": []
+  }
+]

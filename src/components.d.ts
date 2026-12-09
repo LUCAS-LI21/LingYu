@@ -12,7 +12,9 @@ export {}
 declare module 'vue' {
   export interface GlobalComponents {
     AgentPanel: typeof import('./components/admin/AgentPanel.vue')['default']
+    AiQueryBar: typeof import('./components/AiQueryBar.vue')['default']
     AmapCanvas: typeof import('./components/AmapCanvas.vue')['default']
+    AppNav: typeof import('./components/AppNav.vue')['default']
     BankPendingPanel: typeof import('./components/admin/BankPendingPanel.vue')['default']
     CommunityPendingPanel: typeof import('./components/admin/CommunityPendingPanel.vue')['default']
     CoordinatePicker: typeof import('./components/admin/CoordinatePicker.vue')['default']

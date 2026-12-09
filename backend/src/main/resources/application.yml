@@ -57,6 +57,9 @@ management:
       application: poi-intel
 
 app:
+  rate-limit:
+    # 匿名 AI 查询：单实例、按来源 IP、分钟窗口
+    ai-query-per-minute: ${AI_QUERY_PER_MINUTE:10}
   auth:
     # 开发环境允许默认口令；容器/生产不设该值 → 默认口令会直接拒绝启动
     allow-default-password: ${APP_AUTH_ALLOW_DEFAULT_PASSWORD:false}

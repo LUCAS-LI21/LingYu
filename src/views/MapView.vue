@@ -1,15 +1,17 @@
 <script setup lang="ts">
-import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useMediaQuery } from '@vueuse/core'
 import { useRoute } from 'vue-router'
 
 import MapCanvas from '@/components/MapCanvas.vue'
 import MapIntro from '@/components/MapIntro.vue'
+import AiQueryBar from '@/components/AiQueryBar.vue'
 import FilterPanel from '@/components/FilterPanel.vue'
 import MobileSheet from '@/components/MobileSheet.vue'
 import PoiCard from '@/components/PoiCard.vue'
 import DetailPanel from '@/components/DetailPanel.vue'
 import FeedbackDialog from '@/components/FeedbackDialog.vue'
+import type { AiQueryFilters } from '@/api/ai'
 import {
   filterPois,
   loadPois,
@@ -17,6 +19,7 @@ import {
   nearbyFromServer,
   type NearbyItem,
 } from '@/api/pois'
+import { applyAiFilters } from '@/lib/ai-filters'
 import { hasPlayedIntro, markIntroPlayed } from '@/lib/introState'
 import { scheduleQueryLog, trackQueryNow } from '@/lib/queryTracker'
 import { DEFAULT_FILTERS, type Filters, type Poi } from '@/types/poi'
@@ -284,6 +287,13 @@ const visiblePois = computed(() =>
   filterPois(pois.value, { filters: filters.value, bounds: bounds.value }),
 )
 
+/** 周末/节假日筛选时，卡片优先展示命中的营业时间片段。 */
+const openingFocus = computed<'full' | 'weekend' | 'holiday'>(() => {
+  if (filters.value.weekendOnly) return 'weekend'
+  if (filters.value.holidayOnly) return 'holiday'
+  return 'full'
+})
+
 const selectedId = computed(() => selected.value?.id ?? null)
 
 function clearIntroFallback(): void {
@@ -410,6 +420,17 @@ function clearBox(): void {
   mapRef.value?.stopBox()
 }
 
+/** AI 条件覆盖现有筛选；清除框选，避免一句话查询被旧范围截断。 */
+function onAiApply(ai: AiQueryFilters): void {
+  filters.value = applyAiFilters(filters.value, ai)
+  selected.value = null
+  nearbyItems.value = []
+  bounds.value = null
+  boxActive.value = false
+  mapRef.value?.stopBox()
+  void nextTick(() => mapRef.value?.fitAll())
+}
+
 function startBox(): void {
   boxActive.value = true
   mapRef.value?.startBox()
@@ -493,124 +514,128 @@ function closeDetail(): void {
       </div>
     </aside>
 
-    <!-- 中上：命令条 -->
+    <!-- 中上：AI 查询 + 命令条 -->
     <div
-      class="intro-card absolute left-4 right-4 top-4 z-[1000] flex items-center gap-2 rounded-card border border-line bg-surface/95 p-2 shadow-float backdrop-blur lg:left-[268px] lg:right-[380px]"
+      class="intro-card absolute left-4 right-4 top-4 z-[1000] flex flex-col rounded-card border border-line bg-surface/95 p-2 shadow-float backdrop-blur lg:left-[268px] lg:right-[380px]"
       :class="{ 'is-revealed': cardsReady }"
     >
-      <div class="relative flex-1">
-        <svg
-          class="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-ink-400"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          stroke-width="2"
-        >
-          <circle cx="11" cy="11" r="7" />
-          <path d="M20 20l-3.5-3.5" stroke-linecap="round" />
-        </svg>
-        <input
-          v-model="filters.keyword"
-          class="h-9 w-full rounded-[10px] border border-line bg-surface pl-9 pr-3 text-xs text-ink-700 outline-none transition placeholder:text-ink-400 focus:border-brand-500"
-          placeholder="搜索网点 / 小区名称"
-        />
-      </div>
+      <AiQueryBar @apply="onAiApply" />
 
-      <div
-        class="flex h-9 shrink-0 items-center rounded-[10px] border border-line bg-surface sm:hidden lg:flex"
-      >
-        <button
-          class="grid h-9 w-8 place-items-center text-ink-500 transition hover:text-brand-600"
-          aria-label="放大"
-          @click="mapRef?.zoomIn()"
-        >
+      <div class="mt-2 flex min-w-0 items-center gap-2">
+        <div class="relative flex-1">
           <svg
-            class="h-3.5 w-3.5"
+            class="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-ink-400"
             viewBox="0 0 24 24"
             fill="none"
             stroke="currentColor"
             stroke-width="2"
           >
-            <path d="M12 5v14M5 12h14" stroke-linecap="round" />
+            <circle cx="11" cy="11" r="7" />
+            <path d="M20 20l-3.5-3.5" stroke-linecap="round" />
           </svg>
-        </button>
-        <span class="h-4 w-px bg-line" />
-        <button
-          class="grid h-9 w-8 place-items-center text-ink-500 transition hover:text-brand-600"
-          aria-label="缩小"
-          @click="mapRef?.zoomOut()"
-        >
-          <svg
-            class="h-3.5 w-3.5"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="2"
-          >
-            <path d="M5 12h14" stroke-linecap="round" />
-          </svg>
-        </button>
-      </div>
-
-      <button
-        class="flex h-9 shrink-0 items-center gap-1.5 rounded-[10px] border px-3 text-xs transition"
-        :class="
-          boxActive
-            ? 'border-brand-500 bg-brand-50 text-brand-600'
-            : 'border-line bg-surface text-ink-600 hover:border-line-strong'
-        "
-        @click="boxActive ? clearBox() : startBox()"
-      >
-        <svg
-          class="h-3.5 w-3.5"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          stroke-width="1.8"
-        >
-          <path
-            d="M4 8V5a1 1 0 011-1h3M16 4h3a1 1 0 011 1v3M20 16v3a1 1 0 01-1 1h-3M8 20H5a1 1 0 01-1-1v-3"
-            stroke-linecap="round"
+          <input
+            v-model="filters.keyword"
+            class="h-9 w-full rounded-[10px] border border-line bg-surface pl-9 pr-3 text-xs text-ink-700 outline-none transition placeholder:text-ink-400 focus:border-brand-500"
+            placeholder="搜索网点 / 小区名称"
           />
-        </svg>
-        框选
-      </button>
+        </div>
 
-      <button
-        class="hidden h-9 shrink-0 items-center rounded-[10px] border border-line bg-surface px-3 text-xs text-ink-600 transition hover:border-line-strong sm:flex"
-        @click="mapRef?.fitAll()"
-      >
-        全览
-      </button>
-
-      <!-- 底图切换：浅灰 / 彩色 / 卫星 -->
-      <div
-        class="flex h-9 shrink-0 items-center overflow-hidden rounded-[10px] border border-line bg-surface text-xs"
-        role="group"
-        aria-label="底图切换"
-      >
-        <button
-          v-for="option in BASE_MAP_OPTIONS"
-          :key="option.key"
-          class="h-full px-2.5 transition"
-          :class="
-            baseMap === option.key
-              ? 'bg-brand-500 text-white'
-              : 'text-ink-500 hover:bg-surface-soft'
-          "
-          :data-testid="`basemap-${option.key}`"
-          @click="setBaseMap(option.key)"
+        <div
+          class="flex h-9 shrink-0 items-center rounded-[10px] border border-line bg-surface sm:hidden lg:flex"
         >
-          {{ option.label }}
-        </button>
-      </div>
+          <button
+            class="grid h-9 w-8 place-items-center text-ink-500 transition hover:text-brand-600"
+            aria-label="放大"
+            @click="mapRef?.zoomIn()"
+          >
+            <svg
+              class="h-3.5 w-3.5"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+            >
+              <path d="M12 5v14M5 12h14" stroke-linecap="round" />
+            </svg>
+          </button>
+          <span class="h-4 w-px bg-line" />
+          <button
+            class="grid h-9 w-8 place-items-center text-ink-500 transition hover:text-brand-600"
+            aria-label="缩小"
+            @click="mapRef?.zoomOut()"
+          >
+            <svg
+              class="h-3.5 w-3.5"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+            >
+              <path d="M5 12h14" stroke-linecap="round" />
+            </svg>
+          </button>
+        </div>
 
-      <div
-        v-if="bounds"
-        class="flex h-9 shrink-0 items-center gap-1.5 rounded-[10px] border border-brand-500/40 bg-brand-50 px-2.5 text-xs text-brand-600"
-      >
-        已框选
-        <button class="text-brand-600/70 hover:text-brand-700" @click="clearBox">清除</button>
+        <button
+          class="flex h-9 shrink-0 items-center gap-1.5 rounded-[10px] border px-3 text-xs transition"
+          :class="
+            boxActive
+              ? 'border-brand-500 bg-brand-50 text-brand-600'
+              : 'border-line bg-surface text-ink-600 hover:border-line-strong'
+          "
+          @click="boxActive ? clearBox() : startBox()"
+        >
+          <svg
+            class="h-3.5 w-3.5"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.8"
+          >
+            <path
+              d="M4 8V5a1 1 0 011-1h3M16 4h3a1 1 0 011 1v3M20 16v3a1 1 0 01-1 1h-3M8 20H5a1 1 0 01-1-1v-3"
+              stroke-linecap="round"
+            />
+          </svg>
+          框选
+        </button>
+
+        <button
+          class="hidden h-9 shrink-0 items-center rounded-[10px] border border-line bg-surface px-3 text-xs text-ink-600 transition hover:border-line-strong sm:flex"
+          @click="mapRef?.fitAll()"
+        >
+          全览
+        </button>
+
+        <!-- 底图切换：浅灰 / 彩色 / 卫星 -->
+        <div
+          class="flex h-9 shrink-0 items-center overflow-hidden rounded-[10px] border border-line bg-surface text-xs"
+          role="group"
+          aria-label="底图切换"
+        >
+          <button
+            v-for="option in BASE_MAP_OPTIONS"
+            :key="option.key"
+            class="h-full px-2.5 transition"
+            :class="
+              baseMap === option.key
+                ? 'bg-brand-500 text-white'
+                : 'text-ink-500 hover:bg-surface-soft'
+            "
+            :data-testid="`basemap-${option.key}`"
+            @click="setBaseMap(option.key)"
+          >
+            {{ option.label }}
+          </button>
+        </div>
+
+        <div
+          v-if="bounds"
+          class="flex h-9 shrink-0 items-center gap-1.5 rounded-[10px] border border-brand-500/40 bg-brand-50 px-2.5 text-xs text-brand-600"
+        >
+          已框选
+          <button class="text-brand-600/70 hover:text-brand-700" @click="clearBox">清除</button>
+        </div>
       </div>
     </div>
 
@@ -674,6 +699,7 @@ function closeDetail(): void {
                 :key="poi.id"
                 :poi="poi"
                 :active="poi.id === selectedId"
+                :opening-focus="openingFocus"
                 @click="locate(poi)"
               />
               <p v-if="visiblePois.length > 60" class="pt-1 text-center text-[11px] text-ink-400">
@@ -740,6 +766,7 @@ function closeDetail(): void {
           :key="poi.id"
           :poi="poi"
           :active="poi.id === selectedId"
+          :opening-focus="openingFocus"
           @click="locate(poi)"
         />
       </div>

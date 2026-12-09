@@ -73,6 +73,14 @@ export interface Filters {
   priceRange: [number, number] | null
   yearRange: [number, number] | null
   keyword: string
+  /** AI 查询扩展条件：品牌，空串表示不限 */
+  brand?: string
+  /** AI 查询扩展条件：对公/对私/保管箱/VIP/自助 */
+  serviceTypes?: string[]
+  /** AI 查询扩展条件：仅看周末营业 */
+  weekendOnly?: boolean
+  /** AI 查询扩展条件：仅看节假日营业 */
+  holidayOnly?: boolean
 }
 
 export const DEFAULT_FILTERS: Filters = {
@@ -82,6 +90,10 @@ export const DEFAULT_FILTERS: Filters = {
   priceRange: null,
   yearRange: null,
   keyword: '',
+  brand: '',
+  serviceTypes: [],
+  weekendOnly: false,
+  holidayOnly: false,
 }
 
 export const SHENZHEN_DISTRICTS = [

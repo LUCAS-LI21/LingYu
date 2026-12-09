@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 
+import { isHolidayOpen, isWeekendOpen } from '@/api/pois'
 import type { Poi } from '@/types/poi'
 
 const props = withDefaults(
@@ -10,8 +11,10 @@ const props = withDefaults(
     distance?: number
     /** 列表页用更舒展的排版，地图侧栏保持紧凑 */
     size?: 'compact' | 'list'
+    /** AI 营业时间筛选时，副标题优先展示命中的周末/节假日片段 */
+    openingFocus?: 'full' | 'weekend' | 'holiday'
   }>(),
-  { size: 'compact' },
+  { size: 'compact', openingFocus: 'full' },
 )
 
 const isBank = computed(() => props.poi.type === 'bank')
@@ -23,12 +26,34 @@ const distanceText = computed(() => {
     : `${(props.distance / 1000).toFixed(1)} km`
 })
 
+function openingSegment(text: string, focus: 'weekend' | 'holiday'): string {
+  const parts = text
+    .split(/[；;]/)
+    .map((item) => item.trim())
+    .filter(Boolean)
+  const pattern =
+    focus === 'weekend'
+      ? /周末|周六|周日|星期六|星期天|双休日|七天|7天|每日|全年无休|24小时|7[×xX*]24/
+      : /节假日|法定假日|每日|全年无休|24小时|7[×xX*]24/
+  const matched = parts.filter((item) => pattern.test(item))
+  if (matched.length) return matched.join('；')
+  return focus === 'weekend' ? '周末营业' : '节假日营业'
+}
+
 const subtitle = computed(() => {
   const p = props.poi
   if (p.type === 'bank') {
-    return [p.brand && p.brand !== p.name ? p.brand : '', p.openingHours]
-      .filter(Boolean)
-      .join(' · ')
+    const parts = [p.brand && p.brand !== p.name ? p.brand : '']
+    if (p.openingHours) {
+      if (props.openingFocus === 'weekend' && isWeekendOpen(p.openingHours)) {
+        parts.push(openingSegment(p.openingHours, 'weekend'))
+      } else if (props.openingFocus === 'holiday' && isHolidayOpen(p.openingHours)) {
+        parts.push(openingSegment(p.openingHours, 'holiday'))
+      } else {
+        parts.push(p.openingHours)
+      }
+    }
+    return parts.filter(Boolean).join(' · ')
   }
   const parts = [
     p.builtYear ? `${p.builtYear} 年` : '',

@@ -9,22 +9,66 @@ const emit = defineEmits<{ (e: 'reset'): void }>()
 
 const districts = ['全部区域', ...SHENZHEN_DISTRICTS]
 
-const priceOptions = [
+interface RangeOption {
+  label: string
+  value: Filters['priceRange']
+}
+
+const basePriceOptions: RangeOption[] = [
   { label: '不限', value: null },
   { label: '5 万以下', value: [0, 50000] },
   { label: '5–7 万', value: [50000, 70000] },
   { label: '7–9 万', value: [70000, 90000] },
   { label: '9–11 万', value: [90000, 110000] },
   { label: '11 万以上', value: [110000, 999999] },
-] as const
+]
 
-const yearOptions = [
+const baseYearOptions: RangeOption[] = [
   { label: '不限', value: null },
   { label: '2015 年后', value: [2015, 2030] },
   { label: '2010–2015', value: [2010, 2015] },
   { label: '2005–2010', value: [2005, 2010] },
   { label: '2005 年前', value: [1990, 2005] },
-] as const
+]
+
+/** AI 可给出预设之外的范围；补一个只读选项，避免下拉框显示空白。 */
+const priceOptions = computed<RangeOption[]>(() => {
+  const current = filters.value.priceRange
+  if (!current) return basePriceOptions
+  const exists = basePriceOptions.some(
+    (option) => JSON.stringify(option.value) === JSON.stringify(current),
+  )
+  return exists
+    ? basePriceOptions
+    : [...basePriceOptions, { label: describePrice(current), value: current }]
+})
+
+const yearOptions = computed<RangeOption[]>(() => {
+  const current = filters.value.yearRange
+  if (!current) return baseYearOptions
+  const exists = baseYearOptions.some(
+    (option) => JSON.stringify(option.value) === JSON.stringify(current),
+  )
+  return exists
+    ? baseYearOptions
+    : [...baseYearOptions, { label: describeYear(current), value: current }]
+})
+
+function formatWan(value: number): string {
+  return value % 10_000 === 0 ? `${value / 10_000} 万` : `${(value / 10_000).toFixed(1)} 万`
+}
+
+function describePrice([min, max]: [number, number]): string {
+  if (min === 0) return `${formatWan(max)}以下`
+  if (max >= 999999) return `${formatWan(min)}以上`
+  return `${formatWan(min)}–${formatWan(max)}`
+}
+
+function describeYear([min, max]: [number, number]): string {
+  if (min <= 1990) return `${max} 年前`
+  if (max >= 2030) return `${min} 年后`
+  return `${min}–${max}`
+}
 
 const priceKey = computed(() => JSON.stringify(filters.value.priceRange))
 const yearKey = computed(() => JSON.stringify(filters.value.yearRange))
