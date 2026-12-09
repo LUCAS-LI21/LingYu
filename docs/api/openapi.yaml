@@ -630,6 +630,23 @@ paths:
                 $ref: '#/components/schemas/ApiResultMapStringObject'
       security:
         - bearerAuth: []
+  /api/v1/ai/query:
+    post:
+      tags:
+        - ai-query-controller
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AiQueryRequest'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiResultAiQueryResponse'
   /api/v1/auth/login:
     post:
       tags:
@@ -764,6 +781,17 @@ paths:
           required: true
           schema:
             type: string
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiResultMapStringObject'
+  /api/v1/flow:
+    get:
+      tags:
+        - flow-controller
       responses:
         '200':
           description: OK
@@ -1261,6 +1289,60 @@ paths:
                 $ref: '#/components/schemas/ApiResultMapStringObject'
 components:
   schemas:
+    AiQueryFilters:
+      type: object
+      properties:
+        branchType:
+          type: string
+        brand:
+          type: string
+        district:
+          type: string
+        openingHours:
+          $ref: '#/components/schemas/OpeningHours'
+        priceRange:
+          $ref: '#/components/schemas/NumericRange'
+        serviceTypes:
+          type: array
+          items:
+            type: string
+        yearRange:
+          $ref: '#/components/schemas/NumericRange'
+    AiQueryRequest:
+      required:
+        - text
+      type: object
+      properties:
+        text:
+          maxLength: 200
+          minLength: 0
+          type: string
+    AiQueryResponse:
+      type: object
+      properties:
+        confidence:
+          type: number
+          format: double
+        engine:
+          type: string
+        explanation:
+          type: string
+        filters:
+          $ref: '#/components/schemas/AiQueryFilters'
+        unsupported:
+          type: array
+          items:
+            type: string
+    ApiResultAiQueryResponse:
+      type: object
+      properties:
+        code:
+          type: integer
+          format: int32
+        data:
+          $ref: '#/components/schemas/AiQueryResponse'
+        message:
+          type: string
     ApiResultListMapStringObject:
       type: object
       properties:
@@ -1398,6 +1480,22 @@ components:
           type: string
         username:
           type: string
+    NumericRange:
+      type: object
+      properties:
+        max:
+          type: integer
+          format: int64
+        min:
+          type: integer
+          format: int64
+    OpeningHours:
+      type: object
+      properties:
+        holiday:
+          type: boolean
+        weekend:
+          type: boolean
     PageResult:
       type: object
       properties:

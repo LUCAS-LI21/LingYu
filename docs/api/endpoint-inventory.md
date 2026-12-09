@@ -2,18 +2,20 @@
 
 > 自动生成，勿手改。来源：Controller 注解 → `/v3/api-docs` → `node scripts/export-openapi.mjs`。
 
-共 46 个接口：公开 22 个（无需鉴权），后台 24 个（需 `Authorization: Bearer <token>`）。
+共 48 个接口：公开 24 个（无需鉴权），后台 24 个（需 `Authorization: Bearer <token>`）。
 
 ## 公开接口
 
 | 方法 | 路径                                    | 处理函数             | 控制器                        | 鉴权 | 说明                            |
 | ---- | --------------------------------------- | -------------------- | ----------------------------- | ---- | ------------------------------- |
+| POST | `/api/v1/ai/query`                      | query                | AiQueryController.java        | —    |                                 |
 | POST | `/api/v1/auth/login`                    | login                | AuthController.java           | —    | 运营登录                        |
 | GET  | `/api/v1/community-pending`             | communityPending     | PoiController.java            | —    | 待定位小区名录                  |
 | GET  | `/api/v1/community-pending/hint`        | communityPendingHint | PoiController.java            | —    | 待定位小区地图中心              |
 | POST | `/api/v1/community-pending/{id}/locate` | locate               | PoiController.java            | —    | 提交小区坐标（众包）            |
 | POST | `/api/v1/feedback`                      | submit               | FeedbackController.java       | —    | 提交纠错/关闭/新增反馈          |
 | GET  | `/api/v1/feedback/{code}`               | status               | FeedbackController.java       | —    | 按受理编号查询反馈进展          |
+| GET  | `/api/v1/flow`                          | flow                 | FlowController.java           | —    |                                 |
 | GET  | `/api/v1/health`                        | health               | PoiController.java            | —    | 健康检查                        |
 | GET  | `/api/v1/hotspots`                      | hotspots             | PoiController.java            | —    | 热点排行（公开）                |
 | GET  | `/api/v1/land-parcels`                  | landParcels          | PoiController.java            | —    | 存量住宅用地                    |

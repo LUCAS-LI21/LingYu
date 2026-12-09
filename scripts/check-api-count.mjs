@@ -1,18 +1,18 @@
 /**
- * 接口数量一致性门禁：三个来源必须都是 46。
+ * 接口数量一致性门禁：三个来源必须都是 48。
  *
  *   1. Controller 上的 Mapping 注解数（代码事实）
  *   2. docs/api/openapi.yaml 的 operations 数（运行时文档）
  *   3. docs/api/endpoint-inventory.md 的接口行数（人读清单）
  *
  * 用法：node scripts/check-api-count.mjs
- * 退出码：0 三者一致且等于 46；1 任一不符。
+ * 退出码：0 三者一致且等于 48；1 任一不符。
  */
 import { readFileSync, readdirSync } from 'node:fs'
 import { join } from 'node:path'
 
 const ROOT = process.cwd()
-const EXPECTED = 46
+const EXPECTED = 48
 const JAVA_DIR = join(ROOT, 'backend', 'src', 'main', 'java', 'com', 'poiintel')
 const OPENAPI = join(ROOT, 'docs', 'api', 'openapi.yaml')
 const INVENTORY = join(ROOT, 'docs', 'api', 'endpoint-inventory.md')
@@ -156,7 +156,7 @@ function main() {
     return
   }
 
-  console.log('\n三处均为 46，接口清单与 OpenAPI 一致。')
+  console.log('\n三处均为 48，接口清单与 OpenAPI 一致。')
 }
 
 main()
