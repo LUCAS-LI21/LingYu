@@ -71,7 +71,8 @@ Clear-Host
 & '$bodyEsc'
 Start-Sleep -Milliseconds 1200
 Set-Content -Path '$readyEsc' -Value 'ready' -Encoding ascii
-while (`$true) { Start-Sleep -Seconds 1 }
+`$deadline = (Get-Date).AddSeconds(30)
+while ((Get-Date) -lt `$deadline) { Start-Sleep -Seconds 1 }
 "@
 [System.IO.File]::WriteAllText($wrapper, $wrapperText, (New-Object System.Text.UTF8Encoding($true)))
 
@@ -134,7 +135,7 @@ public class EvidenceWindow {
 
 $hwnd = [EvidenceWindow]::FindByTitle($Title)
 if ($hwnd -eq [IntPtr]::Zero) {
-  Stop-Process -Id $proc.Id -Force -ErrorAction SilentlyContinue
+  & taskkill /PID $proc.Id /T /F 2>$null | Out-Null
   throw "未找到窗口：$Title"
 }
 
@@ -159,5 +160,7 @@ $bmp.Save($OutPng, [System.Drawing.Imaging.ImageFormat]::Png)
 $g.Dispose()
 $bmp.Dispose()
 
-Stop-Process -Id $proc.Id -Force -ErrorAction SilentlyContinue
+# 截图进程是 cmd，真正的死循环在子 powershell 里；必须结束整棵进程树，
+# 否则每截一张图都会留下一个占着窗口的 powershell。
+& taskkill /PID $proc.Id /T /F 2>$null | Out-Null
 Write-Output "captured=$ok path=$OutPng size=${w}x${h}"
