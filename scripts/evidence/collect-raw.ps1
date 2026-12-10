@@ -76,19 +76,21 @@ Save-Text (Join-Path $e06 'command.txt') @(
 
 # ---------- E07 ----------
 $e07 = Join-Path $ev 'E07-version-source'
+$code = (& mysql @MYSQL -N -B -e "SELECT code FROM feedback WHERE status='approved' ORDER BY id DESC LIMIT 1;")
+$poiId = (& mysql @MYSQL -N -B -e "SELECT poi_id FROM feedback WHERE code='$code';")
 Save-Text (Join-Path $e07 'command.txt') @(
-  'SELECT id,poi_id,change_type,changed_fields,operator,feedback_id FROM poi_version WHERE feedback_id=(SELECT id FROM feedback WHERE code=''FB20261129-0176'');',
-  'SELECT field,source,source_url,updated_at FROM poi_field_source WHERE poi_id=''osm-node-8950523141'' AND field=''phone'';'
+  "SELECT id,poi_id,change_type,changed_fields,operator,feedback_id FROM poi_version WHERE feedback_id=(SELECT id FROM feedback WHERE code='$code');",
+  "SELECT field,source,source_url,updated_at FROM poi_field_source WHERE poi_id='$poiId' AND field='phone';"
 )
-& mysql @MYSQL -E -e "SELECT id, poi_id, change_type, changed_fields, operator, feedback_id, created_at FROM poi_version WHERE feedback_id = (SELECT id FROM feedback WHERE code='FB20261129-0176');" *> (Join-Path $e07 'raw-version.txt')
-& mysql @MYSQL -E -e "SELECT field, source, source_url, updated_at FROM poi_field_source WHERE poi_id='osm-node-8950523141' AND field='phone';" *> (Join-Path $e07 'raw-field-source.txt')
+& mysql @MYSQL -E -e "SELECT id, poi_id, change_type, changed_fields, operator, feedback_id, created_at FROM poi_version WHERE feedback_id = (SELECT id FROM feedback WHERE code='$code');" *> (Join-Path $e07 'raw-version.txt')
+& mysql @MYSQL -E -e "SELECT field, source, source_url, updated_at FROM poi_field_source WHERE poi_id='$poiId' AND field='phone';" *> (Join-Path $e07 'raw-field-source.txt')
 
 # ---------- E08 ----------
 $e08 = Join-Path $ev 'E08-feedback-loop'
-& mysql @MYSQL -E -e "SELECT code,poi_type,poi_id,field_name,new_value,status,reviewer,reviewed_at FROM feedback WHERE code='FB20261129-0176'; SELECT id,change_type,changed_fields,feedback_id,created_at FROM poi_version WHERE feedback_id=(SELECT id FROM feedback WHERE code='FB20261129-0176'); SELECT id,name,phone FROM poi_bank WHERE id='osm-node-8950523141';" *> (Join-Path $e08 'raw-db.txt')
+& mysql @MYSQL -E -e "SELECT code,poi_type,poi_id,field_name,new_value,status,reviewer,reviewed_at FROM feedback WHERE code='$code'; SELECT id,change_type,changed_fields,feedback_id,created_at FROM poi_version WHERE feedback_id=(SELECT id FROM feedback WHERE code='$code'); SELECT id,name,phone FROM poi_bank WHERE id='$poiId';" *> (Join-Path $e08 'raw-db.txt')
 Save-Text (Join-Path $e08 'command.txt') @(
   'node scripts/evidence/capture-feedback-loop.mjs  # 需要 OPERATOR_PASSWORD 与 docker compose 栈',
-  'mysql -h127.0.0.1 -P3307 -uroot -D poi_intel -e "SELECT code,status,reviewer FROM feedback WHERE code=''FB20261129-0176''"'
+  "mysql -h127.0.0.1 -P3307 -uroot -D poi_intel -e `"SELECT code,status,reviewer FROM feedback WHERE code='$code'`""
 )
 
 # ---------- E09 ----------
@@ -96,17 +98,21 @@ $e09 = Join-Path $ev 'E09-loop-recording'
 Copy-Item (Join-Path $e08 '07-frontend-updated.png') (Join-Path $e09 'poster.png') -Force
 Save-Text (Join-Path $e09 'command.txt') @(
   'OPERATOR_PASSWORD=*** node scripts/evidence/capture-feedback-loop.mjs',
-  '# 产物：loop.webm（75 秒）+ loop.srt + poster.png'
+  '# 产物：loop.webm（67 秒，9 条字幕各一次）+ loop.srt + poster.png'
 )
 
 # ---------- E10 ----------
 $e10 = Join-Path $ev 'E10-ingest-jobs-hotspots'
-& mysql @MYSQL -t -e "SELECT id,trigger_type,status,fetched_count,inserted_count,failed_count,created_at FROM ingest_job ORDER BY id DESC LIMIT 6; SELECT status,COUNT(*) AS n FROM ingest_job GROUP BY status;" *> (Join-Path $e10 'raw-jobs.txt')
-& mysql @MYSQL -t -e "SELECT id,grid,stat_date,query_count,zero_result_count,priority FROM hot_region ORDER BY priority DESC,id LIMIT 10;" *> (Join-Path $e10 'raw-hotspots.txt')
+& mysql @MYSQL -t -e "SELECT id,trigger_type,status,fetched_count,inserted_count,updated_count,failed_count,created_at,finished_at FROM ingest_job ORDER BY id DESC LIMIT 6; SELECT status,COUNT(*) AS n FROM ingest_job GROUP BY status; SELECT id,trigger_type,status,fetched_count,inserted_count,updated_count,failed_count,created_at,finished_at FROM ingest_job WHERE status IN ('success','partial') ORDER BY id DESC LIMIT 3;" *> (Join-Path $e10 'raw-jobs.txt')
+& mysql @MYSQL -t -e "SELECT id,trigger_type,status,fetched_count AS fetched,inserted_count AS inserted,updated_count AS updated,failed_count AS failed,started_at,finished_at,LEFT(error_summary,60) AS note FROM ingest_job WHERE status IN ('success','partial') ORDER BY id DESC LIMIT 3;" *> (Join-Path $e10 'raw-success.txt')
+& mysql @MYSQL -t -e "SELECT id,grid,stat_date,query_count,zero_result_count,priority FROM hot_region ORDER BY priority DESC,id LIMIT 10; SELECT COUNT(*) AS grids,MAX(priority) AS max_priority,SUM(query_count) AS queries FROM hot_region;" *> (Join-Path $e10 'raw-hotspots.txt')
 Save-Text (Join-Path $e10 'command.txt') @(
   'node scripts/evidence/capture-admin-panels.mjs  # 后台任务与热点页面截图',
-  'mysql -h127.0.0.1 -P3307 -uroot -D poi_intel -e "SELECT * FROM ingest_job ORDER BY id DESC LIMIT 6"',
+  'pwsh -File scripts/evidence/lib/capture-console.ps1 -Title "E10 jobs db" -Body scripts/evidence/bodies/e10-db-jobs.ps1 -OutPng docs/evidence/E10-ingest-jobs-hotspots/03-db-jobs.png -Cols 150 -Rows 40 -FontSize 16',
+  'pwsh -File scripts/evidence/lib/capture-console.ps1 -Title "E10 success partial" -Body scripts/evidence/bodies/e10-db-success.ps1 -OutPng docs/evidence/E10-ingest-jobs-hotspots/05-db-success-partial.png -Cols 150 -Rows 40 -FontSize 16',
+  'mysql -h127.0.0.1 -P3307 -uroot -D poi_intel -e "SELECT * FROM ingest_job WHERE status IN (''success'',''partial'') ORDER BY id DESC LIMIT 3"',
   'mysql -h127.0.0.1 -P3307 -uroot -D poi_intel -e "SELECT * FROM hot_region ORDER BY priority DESC LIMIT 10"'
 )
+
 
 Write-Output 'raw evidence collected'

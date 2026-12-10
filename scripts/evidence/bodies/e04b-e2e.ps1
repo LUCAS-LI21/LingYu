@@ -13,4 +13,4 @@ Get-Content $log |
   Select-Object -Last 8 |
   ForEach-Object { $_.Line }
 Write-Host ''
-Write-Host '  判定：26 passed / 4 skipped / 0 failed；跳过项为移动端后台与框选用例。' -ForegroundColor Green
+Write-Host '  判定：48 passed / 12 skipped / 0 failed；跳过项为移动端后台与框选等不适用用例。' -ForegroundColor Green

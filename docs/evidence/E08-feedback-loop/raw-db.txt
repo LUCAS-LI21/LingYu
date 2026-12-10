@@ -1,19 +1,19 @@
-*************************** 1. row ***************************
-       code: FB20261129-0176
+﻿*************************** 1. row ***************************
+       code: FB20261210-0229
    poi_type: bank
-     poi_id: osm-node-8950523141
+     poi_id: import-1008194691
  field_name: 电话
-  new_value: 0755-22335300 / 0755-22337874
+  new_value: 0755-27713287
      status: approved
    reviewer: operator
-reviewed_at: 2026-11-29 06:24:32
+reviewed_at: 2026-12-10 23:17:45
 *************************** 1. row ***************************
-            id: 5272
+            id: 5275
    change_type: update
-changed_fields: phone=0755-22335300 / 0755-22337874
-   feedback_id: 176
-    created_at: 2026-11-29 06:24:32
+changed_fields: phone=0755-27713287
+   feedback_id: 229
+    created_at: 2026-12-10 23:17:45
 *************************** 1. row ***************************
-   id: osm-node-8950523141
- name: 中国银行
-phone: 0755-22335300 / 0755-22337874
+   id: import-1008194691
+ name: 招商银行深圳松岗支行
+phone: 0755-27713287

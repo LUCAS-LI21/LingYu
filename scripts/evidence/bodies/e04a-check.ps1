@@ -18,4 +18,4 @@ Get-Content $log |
     }
   }
 Write-Host ''
-Write-Host '  判定：lint 0 error；Prettier 全部通过；vue-tsc 通过；单测 85/85 通过。' -ForegroundColor Green
+Write-Host '  判定：lint 0 error；Prettier 全部通过；vue-tsc 通过；单测 114/114 通过（16 个测试文件）。' -ForegroundColor Green

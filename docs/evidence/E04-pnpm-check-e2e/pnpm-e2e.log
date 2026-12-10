@@ -1,77 +1,117 @@
 $ playwright test
+[WebServer] (node:35696) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] $ vue-tsc --noEmit && vite build
+[WebServer] (node:43148) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:45496) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] $ vite preview "--port" "4173"
+[WebServer] (node:45800) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
 
-Running 30 tests using 10 workers
+Running 60 tests using 10 workers
 
-(node:23440) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(node:44384) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
 (Use `node --trace-warnings ...` to show where the warning was created)
-(node:12464) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(node:46016) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
 (Use `node --trace-warnings ...` to show where the warning was created)
-(node:45452) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(node:38872) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
 (Use `node --trace-warnings ...` to show where the warning was created)
-(node:38844) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(node:23012) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
 (Use `node --trace-warnings ...` to show where the warning was created)
-(node:47184) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(node:40340) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
 (Use `node --trace-warnings ...` to show where the warning was created)
-(node:20516) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(node:43760) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
 (Use `node --trace-warnings ...` to show where the warning was created)
-(node:25340) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(node:32452) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
 (Use `node --trace-warnings ...` to show where the warning was created)
-(node:32580) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(node:43808) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
 (Use `node --trace-warnings ...` to show where the warning was created)
-(node:55184) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(node:45388) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
 (Use `node --trace-warnings ...` to show where the warning was created)
-(node:28808) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(node:25484) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
 (Use `node --trace-warnings ...` to show where the warning was created)
+  -   7 [chromium] › e2e\ai-query.spec.ts:94:3 › AI 自然语言查询 › 移动端 AI 输入可用且不撑宽页面
   -   9 [chromium] › e2e\app.spec.ts:52:3 › 邻域 POI 主流程 › 移动端点击点位打开底部详情面板
-  ok  3 [chromium] › e2e\app.spec.ts:27:3 › 邻域 POI 主流程 › 列表页可按均价排序并打开详情 (3.6s)
-  ok  2 [chromium] › e2e\app.spec.ts:10:3 › 邻域 POI 主流程 › 地图页加载真实 POI 并展示结果 (3.7s)
-  ok  5 [chromium] › e2e\app.spec.ts:17:3 › 邻域 POI 主流程 › 搜索可缩小结果集 (4.2s)
-  ok  6 [chromium] › e2e\app.spec.ts:68:3 › 邻域 POI 主流程 › 数据洞察搜索把关键词带到列表页 (4.6s)
-  ok  7 [chromium] › e2e\app.spec.ts:104:3 › 邻域 POI 主流程 › 开场粒子动画可跳过并展示卡片 (4.9s)
-  ok  1 [chromium] › e2e\admin.spec.ts:36:3 › 管理后台 › 登录后可以驳回反馈、查看待定位小区并打开坐标选择器 (7.0s)
-  ok 11 [chromium] › e2e\map.spec.ts:113:3 › 地图交互 › 底图切换时标记位置不跳变 (5.5s)
-  ok 15 [chromium] › e2e\map.spec.ts:211:3 › 地图交互 › 高德 SDK 加载失败时自动降级并提示当前为备用底图 (4.1s)
-  ok 13 [chromium] › e2e\map.spec.ts:167:3 › 地图交互 › 点击标记弹出信息窗并可进入详情 (6.1s)
-  ok 10 [chromium] › e2e\map.spec.ts:76:3 › 地图交互 › 默认引擎加载成功，底图可在浅灰/标准/卫星之间切换并记忆 (11.0s)
-  ok 12 [chromium] › e2e\map.spec.ts:134:3 › 地图交互 › 框选返回点位，数量与结果列表一致 (7.7s)
-  ok 14 [chromium] › e2e\map.spec.ts:193:3 › 地图交互 › 任何缩放级别都只用白环小点，不做聚合大圆 (6.9s)
-  ok  8 [chromium] › e2e\app.spec.ts:78:3 › 邻域 POI 主流程 › 用户后台可提交纠错并查看我的反馈 (11.8s)
-  ok  4 [chromium] › e2e\app.spec.ts:37:3 › 邻域 POI 主流程 › 提交纠错反馈得到受理编号 (12.5s)
-(node:26032) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+  ok  6 [chromium] › e2e\app.spec.ts:10:3 › 邻域 POI 主流程 › 地图页加载真实 POI 并展示结果 (1.1s)
+  ok 10 [chromium] › e2e\app.spec.ts:27:3 › 邻域 POI 主流程 › 列表页可按均价排序并打开详情 (1.1s)
+  ok  2 [chromium] › e2e\ai-query.spec.ts:58:3 › AI 自然语言查询 › 列表页展示 chip、可删除并保留普通搜索 (1.3s)
+  ok 12 [chromium] › e2e\app.spec.ts:78:3 › 邻域 POI 主流程 › 用户后台可提交纠错并查看我的反馈 (898ms)
+  ok  1 [chromium] › e2e\ai-query.spec.ts:37:3 › AI 自然语言查询 › 地图页解析条件并应用到结果 (1.5s)
+  ok  4 [chromium] › e2e\ai-query.spec.ts:81:3 › AI 自然语言查询 › 失败时提示未理解且不阻断普通搜索 (1.8s)
+  -  17 [chromium] › e2e\flow.spec.ts:117:3 › 导航集成与脱敏 › 移动端：抽屉内进入闭环演示
+  ok 15 [chromium] › e2e\flow.spec.ts:74:3 › 业务闭环页 › 接口失败时显示暂无数据而不是 0 (833ms)
+  ok  3 [chromium] › e2e\admin.spec.ts:36:3 › 管理后台 › 登录后可以驳回反馈、查看待定位小区并打开坐标选择器 (2.5s)
+  ok 18 [chromium] › e2e\flow.spec.ts:129:3 › 导航集成与脱敏 › 版本事件过滤 demo 字段并脱敏操作人，采集显示最近成功任务 (849ms)
+  ok  5 [chromium] › e2e\app.spec.ts:17:3 › 邻域 POI 主流程 › 搜索可缩小结果集 (2.6s)
+  ok 14 [chromium] › e2e\flow.spec.ts:12:3 › 业务闭环页 › 未登录可访问，展示 7 个环节与至少 3 个真实数字 (1.5s)
+  ok 11 [chromium] › e2e\app.spec.ts:68:3 › 邻域 POI 主流程 › 数据洞察搜索把关键词带到列表页 (2.4s)
+  ok 16 [chromium] › e2e\flow.spec.ts:94:3 › 导航集成与脱敏 › 桌面端：数据洞察 → 闭环演示，一级菜单仍 4 个 (1.6s)
+  ok 13 [chromium] › e2e\app.spec.ts:104:3 › 邻域 POI 主流程 › 开场粒子动画可跳过并展示卡片 (2.1s)
+  -  26 [chromium] › e2e\nav-query.spec.ts:39:3 › 菜单信息架构 › 移动端抽屉打开后进入组合查询
+  ok  8 [chromium] › e2e\app.spec.ts:37:3 › 邻域 POI 主流程 › 提交纠错反馈得到受理编号 (3.7s)
+  ok 24 [chromium] › e2e\map.spec.ts:225:3 › 地图交互 › 高德 SDK 加载失败时自动降级并提示当前为备用底图 (1.6s)
+  ok 25 [chromium] › e2e\nav-query.spec.ts:23:3 › 菜单信息架构 › 桌面端一级菜单展开二级并可进入组合查询 (1.9s)
+  ok 29 [chromium] › e2e\nav-query.spec.ts:119:3 › 组合查询 /query › 银行周边小区：真实调用 nearby-communities 并返回均价 (1.0s)
+  ok 30 [chromium] › e2e\nav-query.spec.ts:151:3 › 组合查询 /query › 空结果展示提示并可扩大半径重查 (650ms)
+  ok 27 [chromium] › e2e\nav-query.spec.ts:52:3 › 菜单信息架构 › 未登录点击数据中心/审核队列提示登录且不展示运营数据 (2.2s)
+  ok 28 [chromium] › e2e\nav-query.spec.ts:85:3 › 组合查询 /query › 小区周边银行：真实调用 nearest-banks 并返回数据 (2.1s)
+(node:41792) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
 (Use `node --trace-warnings ...` to show where the warning was created)
-(node:39924) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(node:30096) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
 (Use `node --trace-warnings ...` to show where the warning was created)
-(node:44256) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(node:7428) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
 (Use `node --trace-warnings ...` to show where the warning was created)
-(node:53576) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+  -  31 [mobile] › e2e\ai-query.spec.ts:37:3 › AI 自然语言查询 › 地图页解析条件并应用到结果
+  ok 22 [chromium] › e2e\map.spec.ts:181:3 › 地图交互 › 点击标记弹出信息窗并可进入详情 (8.0s)
+  ok 23 [chromium] › e2e\map.spec.ts:207:3 › 地图交互 › 任何缩放级别都只用白环小点，不做聚合大圆 (8.6s)
+  -  33 [mobile] › e2e\ai-query.spec.ts:58:3 › AI 自然语言查询 › 列表页展示 chip、可删除并保留普通搜索
+  ok 20 [chromium] › e2e\map.spec.ts:125:3 › 地图交互 › 底图切换时标记位置不跳变 (9.4s)
+  ok 19 [chromium] › e2e\map.spec.ts:88:3 › 地图交互 › 默认引擎加载成功，底图可在浅灰/标准/卫星之间切换并记忆 (10.1s)
+  -  32 [mobile] › e2e\admin.spec.ts:36:3 › 管理后台 › 登录后可以驳回反馈、查看待定位小区并打开坐标选择器
+  -  36 [mobile] › e2e\app.spec.ts:78:3 › 邻域 POI 主流程 › 用户后台可提交纠错并查看我的反馈
+  ok 34 [mobile] › e2e\app.spec.ts:10:3 › 邻域 POI 主流程 › 地图页加载真实 POI 并展示结果 (2.4s)
+(node:42896) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
 (Use `node --trace-warnings ...` to show where the warning was created)
-(node:40692) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+  ok 21 [chromium] › e2e\map.spec.ts:146:3 › 地图交互 › 框选返回点位，数量与结果列表一致 (12.1s)
+  ok 37 [mobile] › e2e\app.spec.ts:104:3 › 邻域 POI 主流程 › 开场粒子动画可跳过并展示卡片 (1.5s)
+  ok 35 [mobile] › e2e\app.spec.ts:37:3 › 邻域 POI 主流程 › 提交纠错反馈得到受理编号 (2.9s)
+  -  40 [mobile] › e2e\flow.spec.ts:94:3 › 导航集成与脱敏 › 桌面端：数据洞察 → 闭环演示，一级菜单仍 4 个
+(node:42548) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
 (Use `node --trace-warnings ...` to show where the warning was created)
-(node:37948) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+  ok 38 [mobile] › e2e\flow.spec.ts:12:3 › 业务闭环页 › 未登录可访问，展示 7 个环节与至少 3 个真实数字 (1.2s)
+(node:45748) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
 (Use `node --trace-warnings ...` to show where the warning was created)
-(node:17380) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+  ok 42 [mobile] › e2e\flow.spec.ts:129:3 › 导航集成与脱敏 › 版本事件过滤 demo 字段并脱敏操作人，采集显示最近成功任务 (697ms)
+  -  43 [mobile] › e2e\ai-query.spec.ts:81:3 › AI 自然语言查询 › 失败时提示未理解且不阻断普通搜索
+  -  47 [mobile] › e2e\map.spec.ts:146:3 › 地图交互 › 框选返回点位，数量与结果列表一致
+  ok 41 [mobile] › e2e\flow.spec.ts:117:3 › 导航集成与脱敏 › 移动端：抽屉内进入闭环演示 (1.1s)
+(node:5180) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
 (Use `node --trace-warnings ...` to show where the warning was created)
-(node:54772) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(node:43296) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
 (Use `node --trace-warnings ...` to show where the warning was created)
-(node:45164) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(node:12404) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
 (Use `node --trace-warnings ...` to show where the warning was created)
-(node:42144) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+  ok 39 [mobile] › e2e\app.spec.ts:68:3 › 邻域 POI 主流程 › 数据洞察搜索把关键词带到列表页 (2.0s)
+(node:41396) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
 (Use `node --trace-warnings ...` to show where the warning was created)
-  -  18 [mobile] › e2e\admin.spec.ts:36:3 › 管理后台 › 登录后可以驳回反馈、查看待定位小区并打开坐标选择器
-  ok 17 [mobile] › e2e\app.spec.ts:37:3 › 邻域 POI 主流程 › 提交纠错反馈得到受理编号 (4.1s)
-  ok 16 [mobile] › e2e\map.spec.ts:76:3 › 地图交互 › 默认引擎加载成功，底图可在浅灰/标准/卫星之间切换并记忆 (4.4s)
-  ok 21 [mobile] › e2e\app.spec.ts:17:3 › 邻域 POI 主流程 › 搜索可缩小结果集 (3.7s)
-  -  27 [mobile] › e2e\map.spec.ts:134:3 › 地图交互 › 框选返回点位，数量与结果列表一致
-  ok 20 [mobile] › e2e\app.spec.ts:52:3 › 邻域 POI 主流程 › 移动端点击点位打开底部详情面板 (4.2s)
-  ok 22 [mobile] › e2e\app.spec.ts:68:3 › 邻域 POI 主流程 › 数据洞察搜索把关键词带到列表页 (4.6s)
-  -  23 [mobile] › e2e\app.spec.ts:78:3 › 邻域 POI 主流程 › 用户后台可提交纠错并查看我的反馈
-  ok 24 [mobile] › e2e\app.spec.ts:10:3 › 邻域 POI 主流程 › 地图页加载真实 POI 并展示结果 (4.4s)
-  ok 30 [mobile] › e2e\map.spec.ts:211:3 › 地图交互 › 高德 SDK 加载失败时自动降级并提示当前为备用底图 (2.7s)
-  ok 28 [mobile] › e2e\map.spec.ts:167:3 › 地图交互 › 点击标记弹出信息窗并可进入详情 (3.3s)
-  ok 29 [mobile] › e2e\map.spec.ts:193:3 › 地图交互 › 任何缩放级别都只用白环小点，不做聚合大圆 (4.3s)
-  ok 19 [mobile] › e2e\app.spec.ts:27:3 › 邻域 POI 主流程 › 列表页可按均价排序并打开详情 (8.3s)
-  ok 25 [mobile] › e2e\app.spec.ts:104:3 › 邻域 POI 主流程 › 开场粒子动画可跳过并展示卡片 (6.1s)
-  ok 26 [mobile] › e2e\map.spec.ts:113:3 › 地图交互 › 底图切换时标记位置不跳变 (9.4s)
+  ok 51 [mobile] › e2e\map.spec.ts:225:3 › 地图交互 › 高德 SDK 加载失败时自动降级并提示当前为备用底图 (12.5s)
+  ok 45 [mobile] › e2e\ai-query.spec.ts:94:3 › AI 自然语言查询 › 移动端 AI 输入可用且不撑宽页面 (13.6s)
+  ok 48 [mobile] › e2e\map.spec.ts:181:3 › 地图交互 › 点击标记弹出信息窗并可进入详情 (15.7s)
+  ok 49 [mobile] › e2e\map.spec.ts:207:3 › 地图交互 › 任何缩放级别都只用白环小点，不做聚合大圆 (15.7s)
+  ok 46 [mobile] › e2e\map.spec.ts:125:3 › 地图交互 › 底图切换时标记位置不跳变 (16.2s)
+  -  55 [mobile] › e2e\nav-query.spec.ts:23:3 › 菜单信息架构 › 桌面端一级菜单展开二级并可进入组合查询
+  ok 50 [mobile] › e2e\app.spec.ts:17:3 › 邻域 POI 主流程 › 搜索可缩小结果集 (15.0s)
+  ok 44 [mobile] › e2e\map.spec.ts:88:3 › 地图交互 › 默认引擎加载成功，底图可在浅灰/标准/卫星之间切换并记忆 (18.0s)
+  ok 60 [mobile] › e2e\nav-query.spec.ts:119:3 › 组合查询 /query › 银行周边小区：真实调用 nearby-communities 并返回均价 (1.4s)
+  ok 56 [mobile] › e2e\nav-query.spec.ts:39:3 › 菜单信息架构 › 移动端抽屉打开后进入组合查询 (1.8s)
+  ok 59 [mobile] › e2e\nav-query.spec.ts:151:3 › 组合查询 /query › 空结果展示提示并可扩大半径重查 (1.7s)
+  ok 58 [mobile] › e2e\nav-query.spec.ts:85:3 › 组合查询 /query › 小区周边银行：真实调用 nearest-banks 并返回数据 (2.0s)
+  ok 57 [mobile] › e2e\nav-query.spec.ts:52:3 › 菜单信息架构 › 未登录点击数据中心/审核队列提示登录且不展示运营数据 (2.4s)
+  ok 52 [mobile] › e2e\flow.spec.ts:74:3 › 业务闭环页 › 接口失败时显示暂无数据而不是 0 (12.4s)
+  ok 54 [mobile] › e2e\app.spec.ts:27:3 › 邻域 POI 主流程 › 列表页可按均价排序并打开详情 (12.9s)
+  ok 53 [mobile] › e2e\app.spec.ts:52:3 › 邻域 POI 主流程 › 移动端点击点位打开底部详情面板 (15.0s)
 
-  4 skipped
-  26 passed (29.7s)
+  12 skipped
+  48 passed (46.2s)

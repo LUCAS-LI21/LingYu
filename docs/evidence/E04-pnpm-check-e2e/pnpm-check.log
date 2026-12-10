@@ -1,7 +1,7 @@
 $ pnpm lint:check && pnpm format:check && pnpm typecheck && pnpm test
 $ eslint .
 
-E:\TraeMaven\BISAI-AGENT\scripts\backfill-community-address.mjs
+E:\TraeMaven\LingYu-w2\scripts\backfill-community-address.mjs
    34:1  warning  Unexpected console statement. Only these console methods are allowed: warn, error, info  no-console
    96:5  warning  Unexpected console statement. Only these console methods are allowed: warn, error, info  no-console
    99:1  warning  Unexpected console statement. Only these console methods are allowed: warn, error, info  no-console
@@ -10,7 +10,17 @@ E:\TraeMaven\BISAI-AGENT\scripts\backfill-community-address.mjs
   138:3  warning  Unexpected console statement. Only these console methods are allowed: warn, error, info  no-console
   146:1  warning  Unexpected console statement. Only these console methods are allowed: warn, error, info  no-console
 
-E:\TraeMaven\BISAI-AGENT\scripts\docs-sync-check.mjs
+E:\TraeMaven\LingYu-w2\scripts\check-api-count.mjs
+  109:3  warning  Unexpected console statement. Only these console methods are allowed: warn, error, info  no-console
+  110:3  warning  Unexpected console statement. Only these console methods are allowed: warn, error, info  no-console
+  112:5  warning  Unexpected console statement. Only these console methods are allowed: warn, error, info  no-console
+  114:3  warning  Unexpected console statement. Only these console methods are allowed: warn, error, info  no-console
+  115:3  warning  Unexpected console statement. Only these console methods are allowed: warn, error, info  no-console
+  117:5  warning  Unexpected console statement. Only these console methods are allowed: warn, error, info  no-console
+  121:3  warning  Unexpected console statement. Only these console methods are allowed: warn, error, info  no-console
+  159:3  warning  Unexpected console statement. Only these console methods are allowed: warn, error, info  no-console
+
+E:\TraeMaven\LingYu-w2\scripts\docs-sync-check.mjs
    83:3  warning  Unexpected console statement. Only these console methods are allowed: warn, error, info  no-console
    84:3  warning  Unexpected console statement. Only these console methods are allowed: warn, error, info  no-console
    85:3  warning  Unexpected console statement. Only these console methods are allowed: warn, error, info  no-console
@@ -18,20 +28,26 @@ E:\TraeMaven\BISAI-AGENT\scripts\docs-sync-check.mjs
    98:5  warning  Unexpected console statement. Only these console methods are allowed: warn, error, info  no-console
   103:5  warning  Unexpected console statement. Only these console methods are allowed: warn, error, info  no-console
 
-E:\TraeMaven\BISAI-AGENT\scripts\evidence-snapshot.mjs
+E:\TraeMaven\LingYu-w2\scripts\evidence-snapshot.mjs
    50:3  warning  Unexpected console statement. Only these console methods are allowed: warn, error, info  no-console
   116:1  warning  Unexpected console statement. Only these console methods are allowed: warn, error, info  no-console
 
-E:\TraeMaven\BISAI-AGENT\scripts\evidence\capture-admin-panels.mjs
+E:\TraeMaven\LingYu-w2\scripts\evidence\capture-admin-panels.mjs
   33:1  warning  Unexpected console statement. Only these console methods are allowed: warn, error, info  no-console
 
-E:\TraeMaven\BISAI-AGENT\scripts\evidence\capture-feedback-loop.mjs
+E:\TraeMaven\LingYu-w2\scripts\evidence\capture-feedback-loop.mjs
   240:3  warning  Unexpected console statement. Only these console methods are allowed: warn, error, info  no-console
 
-E:\TraeMaven\BISAI-AGENT\scripts\export-demo-data.mjs
+E:\TraeMaven\LingYu-w2\scripts\export-demo-data.mjs
   34:3  warning  Unexpected console statement. Only these console methods are allowed: warn, error, info  no-console
 
-E:\TraeMaven\BISAI-AGENT\scripts\fetch-opendata-api.mjs
+E:\TraeMaven\LingYu-w2\scripts\export-openapi.mjs
+  482:3  warning  Unexpected console statement. Only these console methods are allowed: warn, error, info  no-console
+  483:3  warning  Unexpected console statement. Only these console methods are allowed: warn, error, info  no-console
+  484:3  warning  Unexpected console statement. Only these console methods are allowed: warn, error, info  no-console
+  485:3  warning  Unexpected console statement. Only these console methods are allowed: warn, error, info  no-console
+
+E:\TraeMaven\LingYu-w2\scripts\fetch-opendata-api.mjs
   102:5   warning  Unexpected console statement. Only these console methods are allowed: warn, error, info  no-console
   109:3   warning  Unexpected console statement. Only these console methods are allowed: warn, error, info  no-console
   118:1   warning  Unexpected console statement. Only these console methods are allowed: warn, error, info  no-console
@@ -41,7 +57,7 @@ E:\TraeMaven\BISAI-AGENT\scripts\fetch-opendata-api.mjs
   166:1   warning  Unexpected console statement. Only these console methods are allowed: warn, error, info  no-console
   167:1   warning  Unexpected console statement. Only these console methods are allowed: warn, error, info  no-console
 
-E:\TraeMaven\BISAI-AGENT\scripts\fetch-osm-addresses.mjs
+E:\TraeMaven\LingYu-w2\scripts\fetch-osm-addresses.mjs
    60:7  warning  Unexpected console statement. Only these console methods are allowed: warn, error, info  no-console
    73:9  warning  Unexpected console statement. Only these console methods are allowed: warn, error, info  no-console
    80:7  warning  Unexpected console statement. Only these console methods are allowed: warn, error, info  no-console
@@ -50,21 +66,21 @@ E:\TraeMaven\BISAI-AGENT\scripts\fetch-osm-addresses.mjs
   127:1  warning  Unexpected console statement. Only these console methods are allowed: warn, error, info  no-console
   147:1  warning  Unexpected console statement. Only these console methods are allowed: warn, error, info  no-console
 
-E:\TraeMaven\BISAI-AGENT\scripts\fetch-osm-seed.mjs
+E:\TraeMaven\LingYu-w2\scripts\fetch-osm-seed.mjs
    43:7  warning  Unexpected console statement. Only these console methods are allowed: warn, error, info  no-console
    45:7  warning  Unexpected console statement. Only these console methods are allowed: warn, error, info  no-console
   136:1  warning  Unexpected console statement. Only these console methods are allowed: warn, error, info  no-console
 
-E:\TraeMaven\BISAI-AGENT\scripts\fill-pending-price.mjs
+E:\TraeMaven\LingYu-w2\scripts\fill-pending-price.mjs
   58:1  warning  Unexpected console statement. Only these console methods are allowed: warn, error, info  no-console
 
-E:\TraeMaven\BISAI-AGENT\scripts\full-acceptance.mjs
+E:\TraeMaven\LingYu-w2\scripts\full-acceptance.mjs
    20:3   warning  Unexpected console statement. Only these console methods are allowed: warn, error, info  no-console
   251:1   warning  Unexpected console statement. Only these console methods are allowed: warn, error, info  no-console
   253:3   warning  Unexpected console statement. Only these console methods are allowed: warn, error, info  no-console
   254:27  warning  Unexpected console statement. Only these console methods are allowed: warn, error, info  no-console
 
-E:\TraeMaven\BISAI-AGENT\scripts\geocode-address-nominatim.mjs
+E:\TraeMaven\LingYu-w2\scripts\geocode-address-nominatim.mjs
    53:1   warning  Unexpected console statement. Only these console methods are allowed: warn, error, info  no-console
    73:11  warning  Unexpected console statement. Only these console methods are allowed: warn, error, info  no-console
    85:11  warning  Unexpected console statement. Only these console methods are allowed: warn, error, info  no-console
@@ -73,7 +89,7 @@ E:\TraeMaven\BISAI-AGENT\scripts\geocode-address-nominatim.mjs
   106:3   warning  Unexpected console statement. Only these console methods are allowed: warn, error, info  no-console
   127:1   warning  Unexpected console statement. Only these console methods are allowed: warn, error, info  no-console
 
-E:\TraeMaven\BISAI-AGENT\scripts\geocode-pending-osm.mjs
+E:\TraeMaven\LingYu-w2\scripts\geocode-pending-osm.mjs
    59:9  warning  Unexpected console statement. Only these console methods are allowed: warn, error, info  no-console
    64:7  warning  Unexpected console statement. Only these console methods are allowed: warn, error, info  no-console
    71:1  warning  Unexpected console statement. Only these console methods are allowed: warn, error, info  no-console
@@ -87,7 +103,7 @@ E:\TraeMaven\BISAI-AGENT\scripts\geocode-pending-osm.mjs
   162:1  warning  Unexpected console statement. Only these console methods are allowed: warn, error, info  no-console
   166:3  warning  Unexpected console statement. Only these console methods are allowed: warn, error, info  no-console
 
-E:\TraeMaven\BISAI-AGENT\scripts\import-completion-filing.mjs
+E:\TraeMaven\LingYu-w2\scripts\import-completion-filing.mjs
    40:1  warning  Unexpected console statement. Only these console methods are allowed: warn, error, info  no-console
    50:1  warning  Unexpected console statement. Only these console methods are allowed: warn, error, info  no-console
    79:1  warning  Unexpected console statement. Only these console methods are allowed: warn, error, info  no-console
@@ -96,12 +112,12 @@ E:\TraeMaven\BISAI-AGENT\scripts\import-completion-filing.mjs
   130:3  warning  Unexpected console statement. Only these console methods are allowed: warn, error, info  no-console
   161:1  warning  Unexpected console statement. Only these console methods are allowed: warn, error, info  no-console
 
-E:\TraeMaven\BISAI-AGENT\scripts\import-land-parcels.mjs
+E:\TraeMaven\LingYu-w2\scripts\import-land-parcels.mjs
   45:1  warning  Unexpected console statement. Only these console methods are allowed: warn, error, info  no-console
   56:1  warning  Unexpected console statement. Only these console methods are allowed: warn, error, info  no-console
   76:1  warning  Unexpected console statement. Only these console methods are allowed: warn, error, info  no-console
 
-E:\TraeMaven\BISAI-AGENT\scripts\import-opendata.mjs
+E:\TraeMaven\LingYu-w2\scripts\import-opendata.mjs
    95:1   warning  Unexpected console statement. Only these console methods are allowed: warn, error, info  no-console
   130:1   warning  Unexpected console statement. Only these console methods are allowed: warn, error, info  no-console
   133:3   warning  Unexpected console statement. Only these console methods are allowed: warn, error, info  no-console
@@ -110,7 +126,7 @@ E:\TraeMaven\BISAI-AGENT\scripts\import-opendata.mjs
   178:1   warning  Unexpected console statement. Only these console methods are allowed: warn, error, info  no-console
   179:1   warning  Unexpected console statement. Only these console methods are allowed: warn, error, info  no-console
 
-E:\TraeMaven\BISAI-AGENT\scripts\import-property-fee-city.mjs
+E:\TraeMaven\LingYu-w2\scripts\import-property-fee-city.mjs
   104:1  warning  Unexpected console statement. Only these console methods are allowed: warn, error, info  no-console
   106:1  warning  Unexpected console statement. Only these console methods are allowed: warn, error, info  no-console
   120:1  warning  Unexpected console statement. Only these console methods are allowed: warn, error, info  no-console
@@ -120,7 +136,7 @@ E:\TraeMaven\BISAI-AGENT\scripts\import-property-fee-city.mjs
   205:3  warning  Unexpected console statement. Only these console methods are allowed: warn, error, info  no-console
   237:1  warning  Unexpected console statement. Only these console methods are allowed: warn, error, info  no-console
 
-E:\TraeMaven\BISAI-AGENT\scripts\import-property-fee.mjs
+E:\TraeMaven\LingYu-w2\scripts\import-property-fee.mjs
    41:1  warning  Unexpected console statement. Only these console methods are allowed: warn, error, info  no-console
    56:1  warning  Unexpected console statement. Only these console methods are allowed: warn, error, info  no-console
    81:1  warning  Unexpected console statement. Only these console methods are allowed: warn, error, info  no-console
@@ -130,7 +146,7 @@ E:\TraeMaven\BISAI-AGENT\scripts\import-property-fee.mjs
   120:3  warning  Unexpected console statement. Only these console methods are allowed: warn, error, info  no-console
   149:1  warning  Unexpected console statement. Only these console methods are allowed: warn, error, info  no-console
 
-E:\TraeMaven\BISAI-AGENT\scripts\import-ref-price-official.mjs
+E:\TraeMaven\LingYu-w2\scripts\import-ref-price-official.mjs
    69:1  warning  Unexpected console statement. Only these console methods are allowed: warn, error, info  no-console
    80:1  warning  Unexpected console statement. Only these console methods are allowed: warn, error, info  no-console
   127:1  warning  Unexpected console statement. Only these console methods are allowed: warn, error, info  no-console
@@ -138,7 +154,7 @@ E:\TraeMaven\BISAI-AGENT\scripts\import-ref-price-official.mjs
   140:3  warning  Unexpected console statement. Only these console methods are allowed: warn, error, info  no-console
   163:1  warning  Unexpected console statement. Only these console methods are allowed: warn, error, info  no-console
 
-E:\TraeMaven\BISAI-AGENT\scripts\import-rent-reference.mjs
+E:\TraeMaven\LingYu-w2\scripts\import-rent-reference.mjs
    95:1  warning  Unexpected console statement. Only these console methods are allowed: warn, error, info  no-console
   111:1  warning  Unexpected console statement. Only these console methods are allowed: warn, error, info  no-console
   115:1  warning  Unexpected console statement. Only these console methods are allowed: warn, error, info  no-console
@@ -149,7 +165,7 @@ E:\TraeMaven\BISAI-AGENT\scripts\import-rent-reference.mjs
   211:1  warning  Unexpected console statement. Only these console methods are allowed: warn, error, info  no-console
   214:1  warning  Unexpected console statement. Only these console methods are allowed: warn, error, info  no-console
 
-E:\TraeMaven\BISAI-AGENT\scripts\import-village-address.mjs
+E:\TraeMaven\LingYu-w2\scripts\import-village-address.mjs
    44:1  warning  Unexpected console statement. Only these console methods are allowed: warn, error, info  no-console
    54:1  warning  Unexpected console statement. Only these console methods are allowed: warn, error, info  no-console
    64:5  warning  Unexpected console statement. Only these console methods are allowed: warn, error, info  no-console
@@ -161,7 +177,7 @@ E:\TraeMaven\BISAI-AGENT\scripts\import-village-address.mjs
   149:3  warning  Unexpected console statement. Only these console methods are allowed: warn, error, info  no-console
   151:1  warning  Unexpected console statement. Only these console methods are allowed: warn, error, info  no-console
 
-E:\TraeMaven\BISAI-AGENT\scripts\import-water-saving.mjs
+E:\TraeMaven\LingYu-w2\scripts\import-water-saving.mjs
    27:1  warning  Unexpected console statement. Only these console methods are allowed: warn, error, info  no-console
    38:1  warning  Unexpected console statement. Only these console methods are allowed: warn, error, info  no-console
    42:1  warning  Unexpected console statement. Only these console methods are allowed: warn, error, info  no-console
@@ -171,20 +187,20 @@ E:\TraeMaven\BISAI-AGENT\scripts\import-water-saving.mjs
   104:3  warning  Unexpected console statement. Only these console methods are allowed: warn, error, info  no-console
   106:1  warning  Unexpected console statement. Only these console methods are allowed: warn, error, info  no-console
 
-E:\TraeMaven\BISAI-AGENT\scripts\legacy\ingest-districts.mjs
+E:\TraeMaven\LingYu-w2\scripts\legacy\ingest-districts.mjs
   34:3  warning  Unexpected console statement. Only these console methods are allowed: warn, error, info  no-console
   37:1  warning  Unexpected console statement. Only these console methods are allowed: warn, error, info  no-console
 
-E:\TraeMaven\BISAI-AGENT\scripts\lib\import-client.mjs
+E:\TraeMaven\LingYu-w2\scripts\lib\import-client.mjs
   51:5   warning  Unexpected console statement. Only these console methods are allowed: warn, error, info  no-console
   72:5   warning  Unexpected console statement. Only these console methods are allowed: warn, error, info  no-console
   75:27  warning  Unexpected console statement. Only these console methods are allowed: warn, error, info  no-console
   78:3   warning  Unexpected console statement. Only these console methods are allowed: warn, error, info  no-console
 
-E:\TraeMaven\BISAI-AGENT\scripts\load-test.mjs
+E:\TraeMaven\LingYu-w2\scripts\load-test.mjs
   52:3  warning  Unexpected console statement. Only these console methods are allowed: warn, error, info  no-console
 
-E:\TraeMaven\BISAI-AGENT\scripts\match-property-company.mjs
+E:\TraeMaven\LingYu-w2\scripts\match-property-company.mjs
    38:1   warning  Unexpected console statement. Only these console methods are allowed: warn, error, info  no-console
    54:23  warning  Unexpected console statement. Only these console methods are allowed: warn, error, info  no-console
    59:1   warning  Unexpected console statement. Only these console methods are allowed: warn, error, info  no-console
@@ -196,67 +212,67 @@ E:\TraeMaven\BISAI-AGENT\scripts\match-property-company.mjs
   109:3   warning  Unexpected console statement. Only these console methods are allowed: warn, error, info  no-console
   111:1   warning  Unexpected console statement. Only these console methods are allowed: warn, error, info  no-console
 
-E:\TraeMaven\BISAI-AGENT\scripts\parse-ref-price-pdf.mjs
+E:\TraeMaven\LingYu-w2\scripts\parse-ref-price-pdf.mjs
   14:1  warning  Unexpected console statement. Only these console methods are allowed: warn, error, info  no-console
   17:1  warning  Unexpected console statement. Only these console methods are allowed: warn, error, info  no-console
   25:1  warning  Unexpected console statement. Only these console methods are allowed: warn, error, info  no-console
 
-E:\TraeMaven\BISAI-AGENT\scripts\record-demo-full.mjs
+E:\TraeMaven\LingYu-w2\scripts\record-demo-full.mjs
   329:3  warning  Unexpected console statement. Only these console methods are allowed: warn, error, info  no-console
   330:3  warning  Unexpected console statement. Only these console methods are allowed: warn, error, info  no-console
   331:3  warning  Unexpected console statement. Only these console methods are allowed: warn, error, info  no-console
 
-E:\TraeMaven\BISAI-AGENT\scripts\record-demo.mjs
+E:\TraeMaven\LingYu-w2\scripts\record-demo.mjs
   189:3  warning  Unexpected console statement. Only these console methods are allowed: warn, error, info  no-console
   190:3  warning  Unexpected console statement. Only these console methods are allowed: warn, error, info  no-console
   191:3  warning  Unexpected console statement. Only these console methods are allowed: warn, error, info  no-console
 
-E:\TraeMaven\BISAI-AGENT\scripts\scan-sz-opendata.mjs
+E:\TraeMaven\LingYu-w2\scripts\scan-sz-opendata.mjs
   42:5  warning  Unexpected console statement. Only these console methods are allowed: warn, error, info  no-console
   60:5  warning  Unexpected console statement. Only these console methods are allowed: warn, error, info  no-console
   63:5  warning  Unexpected console statement. Only these console methods are allowed: warn, error, info  no-console
   72:1  warning  Unexpected console statement. Only these console methods are allowed: warn, error, info  no-console
   74:3  warning  Unexpected console statement. Only these console methods are allowed: warn, error, info  no-console
 
-E:\TraeMaven\BISAI-AGENT\scripts\scan-village-full.mjs
+E:\TraeMaven\LingYu-w2\scripts\scan-village-full.mjs
   50:23  warning  Unexpected console statement. Only these console methods are allowed: warn, error, info  no-console
 
-E:\TraeMaven\BISAI-AGENT\scripts\scrape-abc.mjs
+E:\TraeMaven\LingYu-w2\scripts\scrape-abc.mjs
   43:1  warning  Unexpected console statement. Only these console methods are allowed: warn, error, info  no-console
   83:3  warning  Unexpected console statement. Only these console methods are allowed: warn, error, info  no-console
   90:1  warning  Unexpected console statement. Only these console methods are allowed: warn, error, info  no-console
   91:1  warning  Unexpected console statement. Only these console methods are allowed: warn, error, info  no-console
 
-E:\TraeMaven\BISAI-AGENT\scripts\scrape-atm.mjs
+E:\TraeMaven\LingYu-w2\scripts\scrape-atm.mjs
   200:3  warning  Unexpected console statement. Only these console methods are allowed: warn, error, info  no-console
   203:5  warning  Unexpected console statement. Only these console methods are allowed: warn, error, info  no-console
   214:5  warning  Unexpected console statement. Only these console methods are allowed: warn, error, info  no-console
   219:1  warning  Unexpected console statement. Only these console methods are allowed: warn, error, info  no-console
 
-E:\TraeMaven\BISAI-AGENT\scripts\scrape-bocom.mjs
+E:\TraeMaven\LingYu-w2\scripts\scrape-bocom.mjs
   52:1  warning  Unexpected console statement. Only these console methods are allowed: warn, error, info  no-console
   69:1  warning  Unexpected console statement. Only these console methods are allowed: warn, error, info  no-console
   95:1  warning  Unexpected console statement. Only these console methods are allowed: warn, error, info  no-console
   96:1  warning  Unexpected console statement. Only these console methods are allowed: warn, error, info  no-console
 
-E:\TraeMaven\BISAI-AGENT\scripts\scrape-ccb.mjs
+E:\TraeMaven\LingYu-w2\scripts\scrape-ccb.mjs
    72:1  warning  Unexpected console statement. Only these console methods are allowed: warn, error, info  no-console
   106:3  warning  Unexpected console statement. Only these console methods are allowed: warn, error, info  no-console
   111:1  warning  Unexpected console statement. Only these console methods are allowed: warn, error, info  no-console
   112:1  warning  Unexpected console statement. Only these console methods are allowed: warn, error, info  no-console
 
-E:\TraeMaven\BISAI-AGENT\scripts\scrape-ceb.mjs
+E:\TraeMaven\LingYu-w2\scripts\scrape-ceb.mjs
   50:1  warning  Unexpected console statement. Only these console methods are allowed: warn, error, info  no-console
   73:1  warning  Unexpected console statement. Only these console methods are allowed: warn, error, info  no-console
   74:1  warning  Unexpected console statement. Only these console methods are allowed: warn, error, info  no-console
 
-E:\TraeMaven\BISAI-AGENT\scripts\scrape-cgb.mjs
+E:\TraeMaven\LingYu-w2\scripts\scrape-cgb.mjs
   43:1  warning  Unexpected console statement. Only these console methods are allowed: warn, error, info  no-console
   82:3  warning  Unexpected console statement. Only these console methods are allowed: warn, error, info  no-console
   88:1  warning  Unexpected console statement. Only these console methods are allowed: warn, error, info  no-console
   89:1  warning  Unexpected console statement. Only these console methods are allowed: warn, error, info  no-console
 
-E:\TraeMaven\BISAI-AGENT\scripts\scrape-cib.mjs
+E:\TraeMaven\LingYu-w2\scripts\scrape-cib.mjs
    52:1  warning  Unexpected console statement. Only these console methods are allowed: warn, error, info  no-console
    74:1  warning  Unexpected console statement. Only these console methods are allowed: warn, error, info  no-console
    75:1  warning  Unexpected console statement. Only these console methods are allowed: warn, error, info  no-console
@@ -264,13 +280,13 @@ E:\TraeMaven\BISAI-AGENT\scripts\scrape-cib.mjs
   105:1  warning  Unexpected console statement. Only these console methods are allowed: warn, error, info  no-console
   106:1  warning  Unexpected console statement. Only these console methods are allowed: warn, error, info  no-console
 
-E:\TraeMaven\BISAI-AGENT\scripts\scrape-citic.mjs
+E:\TraeMaven\LingYu-w2\scripts\scrape-citic.mjs
   43:1  warning  Unexpected console statement. Only these console methods are allowed: warn, error, info  no-console
   63:1  warning  Unexpected console statement. Only these console methods are allowed: warn, error, info  no-console
   90:1  warning  Unexpected console statement. Only these console methods are allowed: warn, error, info  no-console
   91:1  warning  Unexpected console statement. Only these console methods are allowed: warn, error, info  no-console
 
-E:\TraeMaven\BISAI-AGENT\scripts\scrape-cmb.mjs
+E:\TraeMaven\LingYu-w2\scripts\scrape-cmb.mjs
    63:1   warning  Unexpected console statement. Only these console methods are allowed: warn, error, info  no-console
    66:1   warning  Unexpected console statement. Only these console methods are allowed: warn, error, info  no-console
    93:29  warning  Unexpected console statement. Only these console methods are allowed: warn, error, info  no-console
@@ -278,43 +294,43 @@ E:\TraeMaven\BISAI-AGENT\scripts\scrape-cmb.mjs
   100:1   warning  Unexpected console statement. Only these console methods are allowed: warn, error, info  no-console
   101:1   warning  Unexpected console statement. Only these console methods are allowed: warn, error, info  no-console
 
-E:\TraeMaven\BISAI-AGENT\scripts\scrape-hxb.mjs
+E:\TraeMaven\LingYu-w2\scripts\scrape-hxb.mjs
   53:1  warning  Unexpected console statement. Only these console methods are allowed: warn, error, info  no-console
   87:3  warning  Unexpected console statement. Only these console methods are allowed: warn, error, info  no-console
   94:1  warning  Unexpected console statement. Only these console methods are allowed: warn, error, info  no-console
   95:1  warning  Unexpected console statement. Only these console methods are allowed: warn, error, info  no-console
 
-E:\TraeMaven\BISAI-AGENT\scripts\scrape-pab.mjs
+E:\TraeMaven\LingYu-w2\scripts\scrape-pab.mjs
   61:1  warning  Unexpected console statement. Only these console methods are allowed: warn, error, info  no-console
   66:1  warning  Unexpected console statement. Only these console methods are allowed: warn, error, info  no-console
   93:1  warning  Unexpected console statement. Only these console methods are allowed: warn, error, info  no-console
   94:1  warning  Unexpected console statement. Only these console methods are allowed: warn, error, info  no-console
 
-E:\TraeMaven\BISAI-AGENT\scripts\scrape-psbc.mjs
+E:\TraeMaven\LingYu-w2\scripts\scrape-psbc.mjs
    70:1  warning  Unexpected console statement. Only these console methods are allowed: warn, error, info  no-console
    99:3  warning  Unexpected console statement. Only these console methods are allowed: warn, error, info  no-console
   111:1  warning  Unexpected console statement. Only these console methods are allowed: warn, error, info  no-console
   112:1  warning  Unexpected console statement. Only these console methods are allowed: warn, error, info  no-console
 
-E:\TraeMaven\BISAI-AGENT\scripts\scrape-szrcb.mjs
+E:\TraeMaven\LingYu-w2\scripts\scrape-szrcb.mjs
   44:1  warning  Unexpected console statement. Only these console methods are allowed: warn, error, info  no-console
   48:1  warning  Unexpected console statement. Only these console methods are allowed: warn, error, info  no-console
   79:1  warning  Unexpected console statement. Only these console methods are allowed: warn, error, info  no-console
   80:1  warning  Unexpected console statement. Only these console methods are allowed: warn, error, info  no-console
 
-E:\TraeMaven\BISAI-AGENT\scripts\shot-admin-login.mjs
+E:\TraeMaven\LingYu-w2\scripts\shot-admin-login.mjs
   16:1  warning  Unexpected console statement. Only these console methods are allowed: warn, error, info  no-console
 
-E:\TraeMaven\BISAI-AGENT\scripts\shot-admin.mjs
+E:\TraeMaven\LingYu-w2\scripts\shot-admin.mjs
   19:1  warning  Unexpected console statement. Only these console methods are allowed: warn, error, info  no-console
 
-E:\TraeMaven\BISAI-AGENT\scripts\shot-detail.mjs
+E:\TraeMaven\LingYu-w2\scripts\shot-detail.mjs
   12:1  warning  Unexpected console statement. Only these console methods are allowed: warn, error, info  no-console
 
-E:\TraeMaven\BISAI-AGENT\scripts\shots.mjs
+E:\TraeMaven\LingYu-w2\scripts\shots.mjs
   12:3  warning  Unexpected console statement. Only these console methods are allowed: warn, error, info  no-console
 
-E:\TraeMaven\BISAI-AGENT\scripts\smoke-miniprogram.mjs
+E:\TraeMaven\LingYu-w2\scripts\smoke-miniprogram.mjs
    24:5  warning  Unexpected console statement. Only these console methods are allowed: warn, error, info  no-console
    26:7  warning  Unexpected console statement. Only these console methods are allowed: warn, error, info  no-console
    33:5  warning  Unexpected console statement. Only these console methods are allowed: warn, error, info  no-console
@@ -325,17 +341,17 @@ E:\TraeMaven\BISAI-AGENT\scripts\smoke-miniprogram.mjs
   136:1  warning  Unexpected console statement. Only these console methods are allowed: warn, error, info  no-console
   142:1  warning  Unexpected console statement. Only these console methods are allowed: warn, error, info  no-console
 
-E:\TraeMaven\BISAI-AGENT\scripts\verify-amap-landmarks.mjs
+E:\TraeMaven\LingYu-w2\scripts\verify-amap-landmarks.mjs
   217:7  warning  Unexpected console statement. Only these console methods are allowed: warn, error, info  no-console
   244:3  warning  Unexpected console statement. Only these console methods are allowed: warn, error, info  no-console
 
-E:\TraeMaven\BISAI-AGENT\scripts\verify-live.mjs
+E:\TraeMaven\LingYu-w2\scripts\verify-live.mjs
   23:1  warning  Unexpected console statement. Only these console methods are allowed: warn, error, info  no-console
 
-E:\TraeMaven\BISAI-AGENT\src\components\PoiCard.vue
-  10:5  warning  Prop 'distance' requires default value to be set  vue/require-default-prop
+E:\TraeMaven\LingYu-w2\src\components\PoiCard.vue
+  11:5  warning  Prop 'distance' requires default value to be set  vue/require-default-prop
 
-✖ 230 problems (0 errors, 230 warnings)
+✖ 242 problems (0 errors, 242 warnings)
 
 $ prettier --check .
 Checking formatting...
@@ -343,26 +359,31 @@ All matched files use Prettier code style!
 $ vue-tsc --noEmit
 $ vitest run
 
- RUN  v5.1.0 E:/TraeMaven/BISAI-AGENT
+ RUN  v5.1.0 E:/TraeMaven/LingYu-w2
 
- ✓ tests/feedback-history.spec.ts (7 tests) 18ms
  ✓ tests/map-engine.spec.ts (5 tests) 9ms
- ✓ tests/coords.spec.ts (5 tests) 9ms
- ✓ tests/nav.spec.ts (5 tests) 8ms
- ✓ tests/query-tracker.spec.ts (7 tests) 20ms
- ✓ tests/pois.spec.ts (18 tests) 32ms
- ✓ tests/query-behavior.spec.ts (5 tests) 139ms
- ✓ tests/detail-panel.spec.ts (16 tests) 213ms
- ✓ tests/admin-view.spec.ts (8 tests) 160ms
- ✓ tests/correction-composer.spec.ts (4 tests) 422ms
+ ✓ tests/query-tracker.spec.ts (7 tests) 16ms
+ ✓ tests/nav.spec.ts (5 tests) 6ms
+ ✓ tests/feedback-history.spec.ts (7 tests) 13ms
+ ✓ tests/coords.spec.ts (5 tests) 10ms
+ ✓ tests/ai-filters.spec.ts (5 tests) 8ms
+ ✓ tests/opening-hours.spec.ts (8 tests) 9ms
+ ✓ tests/ai-filtering.spec.ts (5 tests) 20ms
+ ✓ tests/pois.spec.ts (18 tests) 31ms
+ ✓ tests/poi-card.spec.ts (3 tests) 37ms
+ ✓ tests/ai-query.spec.ts (8 tests) 127ms
+ ✓ tests/query-behavior.spec.ts (5 tests) 130ms
+ ✓ tests/detail-panel.spec.ts (16 tests) 192ms
+ ✓ tests/correction-composer.spec.ts (4 tests) 419ms
    ✓ CorrectionComposer (4)
-     ✓ 搜索并选中点位后才允许提交 323ms
- ✓ tests/agent-panel.spec.ts (5 tests) 436ms
+     ✓ 搜索并选中点位后才允许提交 329ms
+ ✓ tests/agent-panel.spec.ts (5 tests) 435ms
    ✓ AgentPanel (5)
-     ✓ 选择点位后可运行 Agent 并采纳本次建议 321ms
+     ✓ 选择点位后可运行 Agent 并采纳本次建议 332ms
+ ✓ tests/admin-view.spec.ts (8 tests) 137ms
 
- Test Files  11 passed (11)
-      Tests  85 passed (85)
-   Start at  06:30:02
-   Duration  2.08s (environment 80%, setup 9%, tests 8%, import 2%, transform 1%)
+ Test Files  16 passed (16)
+      Tests  114 passed (114)
+   Start at  23:09:59
+   Duration  18.66s (environment 94%, transform 4%, setup 1%, tests 1%)
 

@@ -8,6 +8,6 @@ Write-Host ''
 Write-Host '  PS> mvn -f backend/pom.xml test' -ForegroundColor Yellow
 Write-Host '  （完整日志 docs/evidence/E03-mvn-test/mvn-test.log；以下为本次运行汇总）' -ForegroundColor DarkGray
 Write-Host ''
-Get-Content $log | Select-String -Pattern 'Tests run:.* -- in |^\[INFO\] Tests run: \d+, Failures|BUILD SUCCESS|BUILD FAILURE' | ForEach-Object { $_.Line }
+Get-Content $log | Select-String -Pattern '^\[INFO\] Tests run: \d+, Failures: \d+, Errors: \d+, Skipped: \d+\s*$|^\[INFO\] BUILD (SUCCESS|FAILURE)' | ForEach-Object { $_.Line }
 Write-Host ''
-Write-Host '  判定：36 个测试方法全部通过（0 failures / 0 errors / 0 skipped），BUILD SUCCESS。' -ForegroundColor Green
+Write-Host '  判定：51 个测试方法全部通过（0 failures / 0 errors / 0 skipped），BUILD SUCCESS。' -ForegroundColor Green
