@@ -1,3 +1,5 @@
-﻿node scripts/evidence/capture-admin-panels.mjs  # 后台任务与热点页面截图
-mysql -h127.0.0.1 -P3307 -uroot -D poi_intel -e "SELECT * FROM ingest_job ORDER BY id DESC LIMIT 6"
+node scripts/evidence/capture-admin-panels.mjs  # 后台任务与热点页面截图
+pwsh -File scripts/evidence/lib/capture-console.ps1 -Title "E10 jobs db" -Body scripts/evidence/bodies/e10-db-jobs.ps1 -OutPng docs/evidence/E10-ingest-jobs-hotspots/03-db-jobs.png -Cols 150 -Rows 36 -FontSize 16
+pwsh -File scripts/evidence/lib/capture-console.ps1 -Title "E10 success partial" -Body scripts/evidence/bodies/e10-db-success.ps1 -OutPng docs/evidence/E10-ingest-jobs-hotspots/05-db-success-partial.png -Cols 150 -Rows 30 -FontSize 16
+mysql -h127.0.0.1 -P3307 -uroot -D poi_intel -e "SELECT * FROM ingest_job WHERE status IN ('success','partial') ORDER BY id DESC LIMIT 3"
 mysql -h127.0.0.1 -P3307 -uroot -D poi_intel -e "SELECT * FROM hot_region ORDER BY priority DESC LIMIT 10"

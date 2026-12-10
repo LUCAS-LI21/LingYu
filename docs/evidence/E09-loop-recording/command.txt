@@ -1,2 +1,2 @@
-﻿OPERATOR_PASSWORD=*** node scripts/evidence/capture-feedback-loop.mjs
-# 产物：loop.webm（75 秒）+ loop.srt + poster.png
+OPERATOR_PASSWORD=*** node scripts/evidence/capture-feedback-loop.mjs
+# 产物：loop.webm（67 秒，9 条字幕各一次）+ loop.srt + poster.png

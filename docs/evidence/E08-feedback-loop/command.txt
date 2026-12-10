@@ -1,2 +1,2 @@
-﻿node scripts/evidence/capture-feedback-loop.mjs  # 需要 OPERATOR_PASSWORD 与 docker compose 栈
-mysql -h127.0.0.1 -P3307 -uroot -D poi_intel -e "SELECT code,status,reviewer FROM feedback WHERE code='FB20261129-0176'"
+node scripts/evidence/capture-feedback-loop.mjs  # 需要 OPERATOR_PASSWORD 与 docker compose 栈
+mysql -h127.0.0.1 -P3307 -uroot -D poi_intel -e "SELECT code,status,reviewer FROM feedback WHERE code='FB20261210-0229'"
