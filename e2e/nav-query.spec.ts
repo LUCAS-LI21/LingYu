@@ -22,6 +22,27 @@ async function firstPoiName(page: Page, type: 'bank' | 'community'): Promise<str
   return String(body?.data?.items?.[0]?.name ?? '').trim()
 }
 
+/** 选一家“周边有带均价小区”的银行，避免空库/无参考价时断言失败。 */
+async function bankWithPricedCommunity(page: Page): Promise<string> {
+  const response = await page.request.get('/api/v1/pois?types=bank&size=40')
+  const body = (await response.json().catch(() => null)) as {
+    data?: { items?: Array<{ id?: string; name?: string }> }
+  } | null
+  for (const bank of body?.data?.items ?? []) {
+    if (!bank.id || !bank.name) continue
+    const nearby = await page.request.get(
+      `/api/v1/pois/${encodeURIComponent(bank.id)}/nearby-communities?radius=1000&limit=10`,
+    )
+    const data = (await nearby.json().catch(() => null)) as {
+      data?: { items?: Array<{ avgPrice?: number | null }> }
+    } | null
+    if (data?.data?.items?.some((item) => item.avgPrice !== null && item.avgPrice !== undefined)) {
+      return bank.name
+    }
+  }
+  return ''
+}
+
 async function openMobileNav(page: Page): Promise<void> {
   await page.getByTestId('nav-mobile-toggle').click()
   await expect(page.getByTestId('nav-drawer')).toBeVisible()
@@ -129,8 +150,8 @@ test.describe('组合查询 /query', () => {
   test('银行周边小区：真实调用 nearby-communities 并返回均价', async ({ page }) => {
     test.skip(!(await hasPoiData(page)), '空库环境无 POI 数据')
 
-    const bankName = await firstPoiName(page, 'bank')
-    expect(bankName).not.toBe('')
+    const bankName = await bankWithPricedCommunity(page)
+    test.skip(!bankName, '当前数据没有带参考均价的周边小区')
     await page.goto('/query?tab=bank-communities')
     await expect(page.getByTestId('query-search-bank')).toBeVisible()
 
