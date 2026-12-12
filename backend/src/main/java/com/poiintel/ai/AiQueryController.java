@@ -7,6 +7,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import com.poiintel.common.AnonymousRateLimiter;
 import com.poiintel.common.ApiResult;
+import com.poiintel.common.ClientIp;
 
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
@@ -25,13 +26,9 @@ public class AiQueryController {
     public ApiResult<AiQueryResponse> query(
             @Valid @RequestBody AiQueryRequest request,
             HttpServletRequest httpRequest) {
-        rateLimiter.checkAiQuery(clientIp(httpRequest));
+        rateLimiter.checkAiQuery(ClientIp.of(httpRequest));
         return ApiResult.ok(aiQueryService.parse(request.text()));
     }
 
     /** 单实例按来源 IP 限流；不信任可伪造的 X-Forwarded-For。 */
-    private String clientIp(HttpServletRequest request) {
-        String remote = request.getRemoteAddr();
-        return remote == null || remote.isBlank() ? "unknown" : remote;
-    }
 }

@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, onMounted, ref, watch } from 'vue'
-import { useMediaQuery } from '@vueuse/core'
+import { useMediaQuery } from '@/lib/useMediaQuery'
 import { useRoute, useRouter } from 'vue-router'
 
 import DetailPanel from '@/components/DetailPanel.vue'

@@ -1,8 +1,6 @@
 package com.poiintel.seed;
 
 import java.io.InputStream;
-import java.math.BigDecimal;
-import java.math.RoundingMode;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -20,7 +18,7 @@ import com.poiintel.poi.Districts;
 
 import lombok.RequiredArgsConstructor;
 
-/** 首次启动导入 OSM 种子数据（ODbL）；均价/年份为稳定哈希演示值，标记 demo_attributes。 */
+/** 首次启动导入 OSM 种子数据（ODbL）；只导入名称/地址/坐标，无来源的价格与年份保持空值。 */
 @Component
 @RequiredArgsConstructor
 public class SeedRunner implements ApplicationRunner {
@@ -77,11 +75,6 @@ public class SeedRunner implements ApplicationRunner {
                             node.path("sourceLevel").asText("L1")
                     });
                 } else if ("community".equals(type)) {
-                    int seed = hash(node.path("id").asText() + name);
-                    int builtYear = seeded(seed, 1, 1996, 2022);
-                    int avgPrice = seeded(seed, 2, 42000, 138000);
-                    BigDecimal fee = BigDecimal.valueOf(seeded(seed, 3, 25, 98))
-                            .divide(BigDecimal.TEN, 1, RoundingMode.HALF_UP);
                     communities.add(new Object[]{
                             node.path("id").asText(),
                             name,
@@ -89,9 +82,9 @@ public class SeedRunner implements ApplicationRunner {
                             district,
                             lng,
                             lat,
-                            builtYear,
-                            avgPrice,
-                            fee,
+                            null,
+                            null,
+                            null,
                             node.path("source").asText("OpenStreetMap"),
                             node.path("license").asText("ODbL"),
                             node.path("sourceLevel").asText("L1")
@@ -111,26 +104,11 @@ public class SeedRunner implements ApplicationRunner {
                     INSERT INTO poi_community
                         (id, name, address, district, lng, lat, built_year, avg_price_demo, property_fee,
                          source, license, source_level, demo_attributes)
-                    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1)
+                    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 0)
                     ON DUPLICATE KEY UPDATE name = VALUES(name)
                     """, communities);
 
             log.info("[seed] 导入完成：银行 {} 条，小区 {} 条", banks.size(), communities.size());
         }
-    }
-
-    private static int hash(String input) {
-        int h = 0x811c9dc5;
-        for (int i = 0; i < input.length(); i++) {
-            h ^= input.charAt(i);
-            h *= 0x01000193;
-        }
-        return h & 0x7fffffff;
-    }
-
-    private static int seeded(int seed, int salt, int min, int max) {
-        double x = Math.sin(seed * 0.0001 + salt * 12.9898) * 43758.5453;
-        double frac = x - Math.floor(x);
-        return (int) Math.round(min + frac * (max - min));
     }
 }

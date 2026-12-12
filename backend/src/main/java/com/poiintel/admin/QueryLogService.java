@@ -3,6 +3,7 @@ package com.poiintel.admin;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
 
 import lombok.RequiredArgsConstructor;
@@ -15,7 +16,8 @@ public class QueryLogService {
 
     private final JdbcTemplate jdbcTemplate;
 
-    /** 记录查询日志；失败不影响主流程，仅告警。 */
+    /** 记录查询日志（异步、失败不影响主流程）。 */
+    @Async("queryLogExecutor")
     public void log(String kind, String keyword, String district, String grid, int resultCount, long costMs) {
         try {
             jdbcTemplate.update("""

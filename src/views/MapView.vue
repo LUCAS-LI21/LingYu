@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
-import { useMediaQuery } from '@vueuse/core'
+import { useMediaQuery } from '@/lib/useMediaQuery'
 import { useRoute } from 'vue-router'
 
 import MapCanvas from '@/components/MapCanvas.vue'

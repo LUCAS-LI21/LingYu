@@ -14,6 +14,14 @@ async function hasPoiData(page: Page): Promise<boolean> {
   return Number(body?.data?.total ?? 0) > 0
 }
 
+async function firstPoiName(page: Page, type: 'bank' | 'community'): Promise<string> {
+  const response = await page.request.get(`/api/v1/pois?types=${type}&size=1`)
+  const body = (await response.json().catch(() => null)) as {
+    data?: { items?: Array<{ name?: string }> }
+  } | null
+  return String(body?.data?.items?.[0]?.name ?? '').trim()
+}
+
 async function openMobileNav(page: Page): Promise<void> {
   await page.getByTestId('nav-mobile-toggle').click()
   await expect(page.getByTestId('nav-drawer')).toBeVisible()
@@ -85,17 +93,19 @@ test.describe('组合查询 /query', () => {
   test('小区周边银行：真实调用 nearest-banks 并返回数据', async ({ page }) => {
     test.skip(!(await hasPoiData(page)), '空库环境无 POI 数据')
 
+    const communityName = await firstPoiName(page, 'community')
+    expect(communityName).not.toBe('')
     await page.goto('/query')
     await page.getByTestId('query-tab-community-banks').click()
-    await page.getByTestId('query-search').fill('中央花园')
+    await page.getByTestId('query-search').fill(communityName)
 
     const suggestion = page
       .getByTestId('query-suggestion')
-      .filter({ has: page.getByText('中央花园', { exact: true }) })
+      .filter({ has: page.getByText(communityName, { exact: true }) })
       .first()
     await expect(suggestion).toBeVisible()
     await suggestion.click()
-    await expect(page.getByTestId('query-selected')).toContainText('中央花园')
+    await expect(page.getByTestId('query-selected')).toContainText(communityName)
 
     await page.getByTestId('query-radius-2000').click()
     const responsePromise = page.waitForResponse(
@@ -119,13 +129,15 @@ test.describe('组合查询 /query', () => {
   test('银行周边小区：真实调用 nearby-communities 并返回均价', async ({ page }) => {
     test.skip(!(await hasPoiData(page)), '空库环境无 POI 数据')
 
+    const bankName = await firstPoiName(page, 'bank')
+    expect(bankName).not.toBe('')
     await page.goto('/query?tab=bank-communities')
     await expect(page.getByTestId('query-search-bank')).toBeVisible()
 
-    await page.getByTestId('query-search-bank').fill('招商银行深圳益田支行')
+    await page.getByTestId('query-search-bank').fill(bankName)
     const suggestion = page
       .getByTestId('query-suggestion')
-      .filter({ has: page.getByText('招商银行深圳益田支行', { exact: true }) })
+      .filter({ has: page.getByText(bankName, { exact: true }) })
       .first()
     await expect(suggestion).toBeVisible()
     await suggestion.click()

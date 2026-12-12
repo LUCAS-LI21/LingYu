@@ -16,6 +16,8 @@ import org.springframework.stereotype.Component;
 public class AnonymousRateLimiter {
 
     private static final long WINDOW_MS = 60_000;
+    /** 单实例窗口上限，防止大量一次性 IP 让 Map 无限增长。 */
+    private static final int MAX_KEYS = 10_000;
 
     private final Map<String, Deque<Long>> windows = new ConcurrentHashMap<>();
 
@@ -42,6 +44,9 @@ public class AnonymousRateLimiter {
 
     private void check(String key, int limit, String message) {
         long now = System.currentTimeMillis();
+        if (windows.size() > MAX_KEYS) {
+            purge(now);
+        }
         Deque<Long> window = windows.computeIfAbsent(key, k -> new ArrayDeque<>());
         synchronized (window) {
             while (!window.isEmpty() && now - window.peekFirst() > WINDOW_MS) {
@@ -51,6 +56,19 @@ public class AnonymousRateLimiter {
                 throw new RateLimitException(message);
             }
             window.addLast(now);
+        }
+    }
+
+    /** 清理过期窗口；仍超上限时直接丢弃，保证内存有界。 */
+    private void purge(long now) {
+        windows.entrySet().removeIf(entry -> {
+            Deque<Long> window = entry.getValue();
+            synchronized (window) {
+                return window.isEmpty() || now - window.peekLast() > WINDOW_MS;
+            }
+        });
+        if (windows.size() > MAX_KEYS) {
+            windows.clear();
         }
     }
 }

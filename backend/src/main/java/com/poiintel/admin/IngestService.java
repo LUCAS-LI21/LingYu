@@ -30,7 +30,6 @@ import org.springframework.transaction.support.TransactionTemplate;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.poiintel.poi.DemoData;
 import com.poiintel.poi.Districts;
 
 import jakarta.annotation.PostConstruct;
@@ -53,7 +52,7 @@ public class IngestService {
     private static final List<String> BANK_COLUMNS = List.of(
             "name", "brand", "branch_type", "address", "district", "lng", "lat", "phone", "opening_hours");
     private static final List<String> COMMUNITY_COLUMNS = List.of(
-            "name", "address", "district", "lng", "lat", "built_year", "avg_price_demo", "property_fee");
+            "name", "address", "district", "lng", "lat");
 
     private final JdbcTemplate jdbcTemplate;
     private final ObjectMapper objectMapper;
@@ -190,17 +189,8 @@ public class IngestService {
                         continue;
                     }
                     String id = "osm-way-" + element.path("id").asText();
-                    int seed = DemoData.hash(id + name);
                     communities.add(new Object[]{
-                            id,
-                            name,
-                            address(tags),
-                            Districts.nearest(lng, lat),
-                            lng,
-                            lat,
-                            DemoData.builtYear(seed),
-                            DemoData.avgPrice(seed),
-                            DemoData.propertyFee(seed)
+                            id, name, address(tags), Districts.nearest(lng, lat), lng, lat
                     });
                 }
                 fetched += communities.size();
@@ -420,9 +410,9 @@ public class IngestService {
         }
         return jdbcTemplate.batchUpdate("""
                 INSERT INTO poi_community
-                    (id, name, address, district, lng, lat, built_year, avg_price_demo, property_fee,
+                    (id, name, address, district, lng, lat,
                      demo_attributes, source, license, source_level, updated_at)
-                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 1, 'OpenStreetMap', 'ODbL', 'L1', NOW())
+                VALUES (?, ?, ?, ?, ?, ?, 0, 'OpenStreetMap', 'ODbL', 'L1', NOW())
                 ON DUPLICATE KEY UPDATE name = VALUES(name), address = VALUES(address), updated_at = NOW()
                 """, rows);
     }

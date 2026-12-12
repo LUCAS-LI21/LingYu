@@ -14,9 +14,6 @@ importers:
       '@sentry/vue':
         specifier: ^11.10.0
         version: 11.10.0(pinia@4.1.0(@vue/devtools-api@8.2.1)(typescript@5.9.3)(vue@3.5.44(typescript@5.9.3)))(vue@3.5.44(typescript@5.9.3))
-      '@vueuse/core':
-        specifier: ^15.0.0
-        version: 15.0.0(vue@3.5.44(typescript@5.9.3))
       leaflet:
         specifier: ^1.9.4
         version: 1.9.4
@@ -4441,6 +4438,7 @@ snapshots:
       '@vueuse/metadata': 15.0.0
       '@vueuse/shared': 15.0.0(vue@3.5.44(typescript@5.9.3))
       vue: 3.5.44(typescript@5.9.3)
+    optional: true
 
   '@vueuse/integrations@12.8.2(async-validator@4.2.5)(axios@1.21.0)(focus-trap@7.8.0)(typescript@5.9.3)':
     dependencies:
@@ -4456,7 +4454,8 @@ snapshots:
 
   '@vueuse/metadata@12.8.2': {}
 
-  '@vueuse/metadata@15.0.0': {}
+  '@vueuse/metadata@15.0.0':
+    optional: true
 
   '@vueuse/shared@12.8.2(typescript@5.9.3)':
     dependencies:
@@ -4467,6 +4466,7 @@ snapshots:
   '@vueuse/shared@15.0.0(vue@3.5.44(typescript@5.9.3))':
     dependencies:
       vue: 3.5.44(typescript@5.9.3)
+    optional: true
 
   abbrev@5.0.0: {}
 

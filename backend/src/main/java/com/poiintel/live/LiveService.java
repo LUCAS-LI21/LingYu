@@ -30,6 +30,9 @@ import com.poiintel.common.GeoCoord;
 public class LiveService {
 
     private static final Logger log = LoggerFactory.getLogger(LiveService.class);
+    private static final HttpClient HTTP = HttpClient.newBuilder()
+            .connectTimeout(Duration.ofSeconds(5))
+            .build();
 
     private final ObjectMapper objectMapper;
     private final String amapKey;
@@ -125,32 +128,7 @@ public class LiveService {
 
             List<Map<String, Object>> items = new ArrayList<>();
             for (JsonNode poi : root.path("pois")) {
-                Map<String, Object> item = new LinkedHashMap<>();
-                item.put("name", poi.path("name").asText(""));
-                item.put("address", poi.path("address").asText(""));
-                item.put("type", poi.path("type").asText(""));
-                item.put("phone", poi.path("tel").asText(""));
-                String distance = poi.path("distance").asText("");
-                if (!distance.isBlank()) {
-                    try {
-                        item.put("distance", (int) Double.parseDouble(distance));
-                    } catch (NumberFormatException ignored) {
-                        // 高德偶发返回空串，忽略即可
-                    }
-                }
-                String location = poi.path("location").asText("");
-                String[] parts = location.split(",");
-                if (parts.length == 2) {
-                    try {
-                        double[] wgs = GeoCoord.gcj02ToWgs84(
-                                Double.parseDouble(parts[0]), Double.parseDouble(parts[1]));
-                        item.put("lng", round6(wgs[0]));
-                        item.put("lat", round6(wgs[1]));
-                    } catch (NumberFormatException ignored) {
-                    // 坐标异常时仅展示名称/地址
-                    }
-                }
-                items.add(item);
+                items.add(parsePoi(poi));
             }
 
             result.put("enabled", true);
@@ -213,19 +191,8 @@ public class LiveService {
                 if (category == null) {
                     continue;
                 }
-                Map<String, Object> item = new LinkedHashMap<>();
+                Map<String, Object> item = parsePoi(poi);
                 item.put("category", category);
-                item.put("name", poi.path("name").asText(""));
-                item.put("address", poi.path("address").asText(""));
-                item.put("type", typeText);
-                String distance = poi.path("distance").asText("");
-                if (!distance.isBlank()) {
-                    try {
-                        item.put("distance", (int) Double.parseDouble(distance));
-                    } catch (NumberFormatException ignored) {
-                        // 忽略异常距离
-                    }
-                }
                 items.add(item);
                 counts.merge(category, 1, Integer::sum);
             }
@@ -269,13 +236,41 @@ public class LiveService {
         return null;
     }
 
+    /** 高德 POI 公共字段解析：名称/地址/类型/电话/距离/坐标，两处周边查询共用。 */
+    private static Map<String, Object> parsePoi(JsonNode poi) {
+        Map<String, Object> item = new LinkedHashMap<>();
+        item.put("name", poi.path("name").asText(""));
+        item.put("address", poi.path("address").asText(""));
+        item.put("type", poi.path("type").asText(""));
+        item.put("phone", poi.path("tel").asText(""));
+        String distance = poi.path("distance").asText("");
+        if (!distance.isBlank()) {
+            try {
+                item.put("distance", (int) Double.parseDouble(distance));
+            } catch (NumberFormatException ignored) {
+                // 高德偶发返回空串，忽略
+            }
+        }
+        String[] parts = poi.path("location").asText("").split(",");
+        if (parts.length == 2) {
+            try {
+                double[] wgs = GeoCoord.gcj02ToWgs84(
+                        Double.parseDouble(parts[0]), Double.parseDouble(parts[1]));
+                item.put("lng", round6(wgs[0]));
+                item.put("lat", round6(wgs[1]));
+            } catch (NumberFormatException ignored) {
+                // 坐标异常时仅展示名称/地址
+            }
+        }
+        return item;
+    }
+
     private JsonNode get(String url) throws Exception {
-        HttpClient client = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(5)).build();
         HttpRequest request = HttpRequest.newBuilder(URI.create(url))
                 .timeout(Duration.ofSeconds(6))
                 .GET()
                 .build();
-        HttpResponse<String> response = client
+        HttpResponse<String> response = HTTP
                 .sendAsync(request, HttpResponse.BodyHandlers.ofString())
                 .orTimeout(10, TimeUnit.SECONDS)
                 .join();

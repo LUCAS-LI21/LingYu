@@ -11,6 +11,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import com.poiintel.common.AnonymousRateLimiter;
 import com.poiintel.common.ApiResult;
+import com.poiintel.common.ClientIp;
 import com.poiintel.common.NotFoundException;
 
 import jakarta.servlet.http.HttpServletRequest;
@@ -33,7 +34,7 @@ public class FeedbackController {
     public ApiResult<Map<String, Object>> submit(@Valid @RequestBody FeedbackRequest request,
                                                  HttpServletRequest http) {
         // 匿名可写，按 IP 限流
-        rateLimiter.checkFeedback(clientIp(http));
+        rateLimiter.checkFeedback(ClientIp.of(http));
         return ApiResult.ok(feedbackService.submit(request));
     }
 
@@ -46,17 +47,5 @@ public class FeedbackController {
             throw new NotFoundException("反馈不存在：" + code);
         }
         return ApiResult.ok(row);
-    }
-
-    private String clientIp(HttpServletRequest request) {
-        String forwarded = request.getHeader("X-Forwarded-For");
-        if (forwarded != null && !forwarded.isBlank()) {
-            String[] parts = forwarded.split(",");
-            String last = parts[parts.length - 1].trim();
-            if (!last.isEmpty()) {
-                return last;
-            }
-        }
-        return request.getRemoteAddr() == null ? "unknown" : request.getRemoteAddr();
     }
 }

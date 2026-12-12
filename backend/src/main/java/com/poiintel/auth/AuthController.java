@@ -12,6 +12,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.poiintel.common.ApiResult;
+import com.poiintel.common.ClientIp;
 import com.poiintel.common.RateLimitException;
 
 import jakarta.servlet.http.HttpServletRequest;
@@ -44,7 +45,7 @@ public class AuthController {
                 || request.username().isBlank() || request.password().isBlank()) {
             throw new IllegalArgumentException("用户名与口令不能为空");
         }
-        String ip = clientIp(http);
+        String ip = ClientIp.of(http);
         enforceRateLimit(ip);
 
         return authService.login(request.username(), request.password())
@@ -70,16 +71,4 @@ public class AuthController {
         }
     }
 
-    /** 取真实客户端 IP：只信 X-Forwarded-For 最后一段，首段可伪造。 */
-    private String clientIp(HttpServletRequest request) {
-        String forwarded = request.getHeader("X-Forwarded-For");
-        if (forwarded != null && !forwarded.isBlank()) {
-            String[] parts = forwarded.split(",");
-            String last = parts[parts.length - 1].trim();
-            if (!last.isEmpty()) {
-                return last;
-            }
-        }
-        return request.getRemoteAddr() == null ? "unknown" : request.getRemoteAddr();
-    }
 }
