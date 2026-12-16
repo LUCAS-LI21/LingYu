@@ -205,7 +205,7 @@ function onClearRecent(): void {
       </div>
     </header>
 
-    <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+    <div class="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
       <div
         v-for="card in cards"
         :key="card.label"
@@ -231,12 +231,12 @@ function onClearRecent(): void {
       </div>
     </div>
 
-    <div class="mt-4 grid gap-4 lg:grid-cols-2">
+    <div class="mt-4 grid grid-cols-1 gap-4 lg:grid-cols-2">
       <!-- 区域分布：银行 vs 小区 -->
       <section
         v-if="byDistrict.length"
         data-testid="district-stats"
-        class="rounded-card border border-line bg-surface p-5 shadow-card lg:col-span-2"
+        class="min-w-0 rounded-card border border-line bg-surface p-5 shadow-card lg:col-span-2"
       >
         <div class="mb-4 flex items-center justify-between">
           <h2 class="text-sm font-semibold text-ink-900">区域分布</h2>
@@ -356,7 +356,9 @@ function onClearRecent(): void {
       </section>
 
       <!-- 数据源与采集合规：多源分层、许可、限速与审计 -->
-      <section class="rounded-card border border-line bg-surface p-5 shadow-card lg:col-span-2">
+      <section
+        class="min-w-0 rounded-card border border-line bg-surface p-5 shadow-card lg:col-span-2"
+      >
         <div class="mb-3 flex flex-wrap items-center justify-between gap-2">
           <h2 class="text-sm font-semibold text-ink-900">数据源与采集合规</h2>
           <span class="text-[11px] text-ink-400">
@@ -378,14 +380,14 @@ function onClearRecent(): void {
           <li class="h-5 animate-pulse rounded bg-surface-soft" />
         </ul>
         <p v-else class="text-[11px] text-ink-400">后端在线后可查看数据源清单与采集审计。</p>
-        <div v-if="sources" class="mt-3 grid gap-2 sm:grid-cols-2">
+        <div v-if="sources" class="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2">
           <div
             v-for="row in sources.sources.slice(0, 8)"
             :key="row.code"
-            class="rounded-lg border border-line/70 px-3 py-2"
+            class="min-w-0 rounded-lg border border-line/70 px-3 py-2"
           >
             <div class="flex items-center justify-between gap-2">
-              <span class="truncate text-xs font-medium text-ink-700">{{ row.name }}</span>
+              <span class="min-w-0 truncate text-xs font-medium text-ink-700">{{ row.name }}</span>
               <span class="shrink-0 text-[10px] text-ink-400">
                 {{ policyLabel[row.storagePolicy] ?? row.storagePolicy }}
               </span>

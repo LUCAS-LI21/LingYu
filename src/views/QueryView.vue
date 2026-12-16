@@ -303,8 +303,8 @@ watch(
       </button>
     </nav>
 
-    <div class="grid gap-4 lg:grid-cols-[minmax(0,1fr)_300px]">
-      <section class="rounded-card border border-line bg-surface p-4 shadow-card">
+    <div class="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1fr)_300px]">
+      <section class="min-w-0 rounded-card border border-line bg-surface p-4 shadow-card">
         <div class="mb-3 flex items-center justify-between gap-2">
           <div class="min-w-0">
             <p class="text-sm font-semibold text-ink-900">1. 选择{{ targetLabel }}</p>
@@ -482,7 +482,7 @@ watch(
         </template>
       </section>
 
-      <section class="rounded-card border border-line bg-surface p-4 shadow-card">
+      <section class="min-w-0 rounded-card border border-line bg-surface p-4 shadow-card">
         <p class="text-sm font-semibold text-ink-900">2. 设置半径并查询</p>
         <p class="mt-0.5 text-[11px] text-ink-400">球面距离，按由近到远排序</p>
 

@@ -51,6 +51,7 @@ const filters = ref<Filters>({ ...DEFAULT_FILTERS })
 const bounds = ref<Bounds | null>(null)
 const boxActive = ref(false)
 const selected = ref<Poi | null>(null)
+const filterSheetOpen = ref(false)
 const nearbyItems = ref<NearbyItem[]>([])
 const nearbyLoading = ref(false)
 const feedbackTarget = ref<{ poi: Poi; field?: string } | null>(null)
@@ -521,7 +522,7 @@ function closeDetail(): void {
     >
       <AiQueryBar @apply="onAiApply" />
 
-      <div class="mt-2 flex min-w-0 items-center gap-2">
+      <div class="mt-2 flex min-w-0 flex-wrap items-center gap-2">
         <div class="relative flex-1">
           <svg
             class="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-ink-400"
@@ -536,7 +537,7 @@ function closeDetail(): void {
           <input
             v-model="filters.keyword"
             class="h-9 w-full rounded-[10px] border border-line bg-surface pl-9 pr-3 text-xs text-ink-700 outline-none transition placeholder:text-ink-400 focus:border-brand-500"
-            placeholder="搜索网点 / 小区名称"
+            placeholder="搜索网点/小区"
           />
         </div>
 
@@ -733,6 +734,24 @@ function closeDetail(): void {
       />
     </MobileSheet>
 
+    <!-- 移动端筛选：与桌面端同一 FilterPanel，保证窄屏可用 -->
+    <MobileSheet :open="filterSheetOpen" label="筛选" @close="filterSheetOpen = false">
+      <div class="flex h-full min-h-0 flex-col px-4 pb-4">
+        <div class="mb-2 flex shrink-0 items-center justify-end pt-1">
+          <button
+            type="button"
+            class="rounded-lg border border-line px-3 py-1.5 text-xs text-ink-600"
+            @click="filterSheetOpen = false"
+          >
+            完成
+          </button>
+        </div>
+        <div class="min-h-0 flex-1 overflow-y-auto">
+          <FilterPanel v-model="filters" :total="visiblePois.length" />
+        </div>
+      </div>
+    </MobileSheet>
+
     <!-- 图例 -->
     <div
       class="intro-card absolute bottom-4 left-4 z-[900] hidden items-center gap-3 rounded-full border border-line bg-surface/90 px-3 py-1.5 text-[11px] text-ink-500 shadow-card backdrop-blur lg:left-[268px] lg:flex"
@@ -754,8 +773,19 @@ function closeDetail(): void {
       class="intro-card absolute inset-x-0 bottom-0 z-[1000] max-h-[42%] overflow-y-auto rounded-t-card border-t border-line bg-surface p-3 shadow-float lg:hidden"
       :class="{ 'is-revealed': cardsReady }"
     >
-      <div class="mb-2 flex items-center justify-between">
-        <span class="text-xs font-medium text-ink-700">查询结果</span>
+      <div class="mb-2 flex items-center justify-between gap-2">
+        <span class="flex items-center gap-2 text-xs font-medium text-ink-700">
+          查询结果
+          <button
+            v-if="!isDesktop"
+            type="button"
+            data-testid="open-filter-sheet"
+            class="h-8 rounded-lg border border-line bg-surface px-3 text-[11px] font-normal text-ink-600"
+            @click="filterSheetOpen = true"
+          >
+            筛选
+          </button>
+        </span>
         <span class="text-[11px] text-ink-400">
           <span data-testid="result-total-mobile">{{ visiblePois.length }}</span> 个
         </span>

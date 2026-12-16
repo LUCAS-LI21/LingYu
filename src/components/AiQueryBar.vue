@@ -235,7 +235,7 @@ function setYear(bound: 'min' | 'max', raw: string): void {
           v-model="text"
           data-testid="ai-query-input"
           class="h-9 w-full rounded-[10px] border border-brand-500/30 bg-surface pl-9 pr-3 text-xs text-ink-700 outline-none transition placeholder:text-ink-400 focus:border-brand-500 disabled:opacity-60"
-          placeholder="AI 查询：例如“福田区周末营业、有保管箱的建行”"
+          placeholder="AI 查询：区域 / 品牌 / 服务"
           aria-label="AI 查询"
           :disabled="loading"
         />

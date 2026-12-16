@@ -19,7 +19,7 @@ test.describe('邻域 POI 主流程', () => {
     await expect.poll(() => readCount(page), { timeout: 25_000 }).toBeGreaterThan(100)
     const before = await readCount(page)
 
-    await page.getByPlaceholder('搜索网点 / 小区名称').fill('招商')
+    await page.getByPlaceholder('搜索网点/小区').fill('招商')
     await expect.poll(() => readCount(page), { timeout: 10_000 }).toBeGreaterThan(0)
     expect(await readCount(page)).toBeLessThan(before)
   })
