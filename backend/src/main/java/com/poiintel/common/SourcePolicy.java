@@ -17,7 +17,10 @@ public final class SourcePolicy {
             // 政府开放数据
             "gov.cn", "sz.gov.cn", "zjj.sz.gov.cn", "szggzy.com",
             // 开放数据源
-            "openstreetmap.org", "openstreetmap.com");
+            "openstreetmap.org", "openstreetmap.com",
+            // Overpass API 公共实例（API 使用条款约束，非网页爬取）
+            "overpass-api.de", "overpass.kumi.systems", "overpass.private.coffee",
+            "overpass.osm.ch");
 
     private SourcePolicy() {
     }

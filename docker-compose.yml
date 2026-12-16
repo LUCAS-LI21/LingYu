@@ -7,6 +7,52 @@ name: poi-intel
 #
 # 端口默认：web 8081 / api 18080（仅本机）/ mysql 3307（仅本机）
 
+x-backend-env: &backend-env
+  DB_HOST: mysql
+  DB_PORT: '3306'
+  DB_NAME: ${DB_NAME:-poi_intel}
+  DB_USER: ${DB_USER:-poi}
+  DB_PASSWORD: ${DB_PASSWORD:?必须在 .env 设置数据库业务口令}
+  # 留空则启动时生成随机密钥（重启后 token 失效）
+  AUTH_SECRET: ${AUTH_SECRET:-}
+  OPERATOR_USERNAME: ${OPERATOR_USERNAME:-operator}
+  OPERATOR_PASSWORD: ${OPERATOR_PASSWORD:?必须在 .env 设置随机运营口令}
+  APP_AUTH_ALLOW_DEFAULT_PASSWORD: 'false'
+  # 抓取代理：容器内访问宿主代理要用 host.docker.internal
+  HTTP_PROXY: ${INGEST_PROXY:-}
+  # L2 实时层（高德）：留空则前端显示「未配置 AMAP_KEY」，主功能不受影响
+  AMAP_KEY: ${AMAP_KEY:-}
+  LIVE_DAILY_BUDGET: ${LIVE_DAILY_BUDGET:-300}
+  LIVE_DAILY_BUDGET_AROUND: ${LIVE_DAILY_BUDGET_AROUND:-100}
+  LIVE_MIN_INTERVAL_MS: ${LIVE_MIN_INTERVAL_MS:-200}
+  # 采集合规：最小请求间隔与 robots 检查 UA
+  INGEST_MIN_INTERVAL_MS: ${INGEST_MIN_INTERVAL_MS:-1200}
+  CRAWL_USER_AGENT: ${CRAWL_USER_AGENT:-LingYuBot/1.0 (+https://lucas-li21.github.io/LingYu/)}
+  # Agent（可选）：不配置则「Agent 建议」为空，不影响主流程
+  DEEPSEEK_API_KEY: ${DEEPSEEK_API_KEY:-}
+  AGENT_SCHEDULE_ENABLED: ${AGENT_SCHEDULE_ENABLED:-false}
+  TZ: Asia/Shanghai
+
+x-backend-common: &backend-common
+  build:
+    context: ./backend
+    dockerfile: Dockerfile
+  image: poi-intel-backend:latest
+  extra_hosts:
+    # Linux 上也能解析 host.docker.internal
+    - 'host.docker.internal:host-gateway'
+  depends_on:
+    mysql:
+      condition: service_healthy
+  restart: unless-stopped
+  logging:
+    # 容器日志轮转：长期运行不撑爆磁盘
+    driver: json-file
+    options:
+      max-size: '10m'
+      max-file: '3'
+  networks: [poi-net]
+
 services:
   mysql:
     image: mysql:8.0
@@ -44,50 +90,21 @@ services:
     networks: [poi-net]
 
   backend:
-    build:
-      context: ./backend
-      dockerfile: Dockerfile
-    image: poi-intel-backend:latest
+    <<: *backend-common
     container_name: poi-backend
     environment:
-      DB_HOST: mysql
-      DB_PORT: '3306'
-      DB_NAME: ${DB_NAME:-poi_intel}
-      DB_USER: ${DB_USER:-poi}
-      DB_PASSWORD: ${DB_PASSWORD:?必须在 .env 设置数据库业务口令}
-      # 留空则启动时生成随机密钥（重启后 token 失效）
-      AUTH_SECRET: ${AUTH_SECRET:-}
-      OPERATOR_USERNAME: ${OPERATOR_USERNAME:-operator}
-      OPERATOR_PASSWORD: ${OPERATOR_PASSWORD:?必须在 .env 设置随机运营口令}
-      APP_AUTH_ALLOW_DEFAULT_PASSWORD: 'false'
-      # 抓取代理：容器内访问宿主代理要用 host.docker.internal
-      HTTP_PROXY: ${INGEST_PROXY:-}
-      # L2 实时层（高德）：留空则前端显示「未配置 AMAP_KEY」，主功能不受影响
-      AMAP_KEY: ${AMAP_KEY:-}
-      LIVE_DAILY_BUDGET: ${LIVE_DAILY_BUDGET:-300}
-      LIVE_DAILY_BUDGET_AROUND: ${LIVE_DAILY_BUDGET_AROUND:-100}
-      LIVE_MIN_INTERVAL_MS: ${LIVE_MIN_INTERVAL_MS:-200}
-      # Agent（可选）：不配置则「Agent 建议」为空，不影响主流程
-      DEEPSEEK_API_KEY: ${DEEPSEEK_API_KEY:-}
-      AGENT_SCHEDULE_ENABLED: ${AGENT_SCHEDULE_ENABLED:-false}
-      TZ: Asia/Shanghai
-    extra_hosts:
-      # Linux 上也能解析 host.docker.internal
-      - 'host.docker.internal:host-gateway'
-    depends_on:
-      mysql:
-        condition: service_healthy
+      <<: *backend-env
+      INSTANCE_ID: backend
     ports:
-      # 仅本机暴露，便于直接用 curl 调接口；平时可删掉
+      # 仅本机暴露，便于直接用 curl 调接口
       - '127.0.0.1:${API_PORT:-18080}:8080'
-    restart: unless-stopped
-    logging:
-      # 容器日志轮转：json-file 默认无限增长，长期跑会撑爆磁盘
-      driver: json-file
-      options:
-        max-size: '10m'
-        max-file: '3'
-    networks: [poi-net]
+
+  backend-b:
+    <<: *backend-common
+    container_name: poi-backend-b
+    environment:
+      <<: *backend-env
+      INSTANCE_ID: backend-b
 
   web:
     build:
@@ -101,6 +118,8 @@ services:
     container_name: poi-web
     depends_on:
       backend:
+        condition: service_healthy
+      backend-b:
         condition: service_healthy
     ports:
       - '${WEB_PORT:-8081}:80'

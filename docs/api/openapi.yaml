@@ -10,6 +10,8 @@ servers:
 tags:
   - name: admin
     description: 运营接口（需 Bearer token）
+  - name: admin-crawl
+    description: 采集审计与 robots 合规检查
   - name: agent
     description: 数据接入 Agent（需 Bearer token）
   - name: auth
@@ -22,6 +24,8 @@ tags:
     description: 公开查询：点位、统计、热点、待定位小区、存量用地
   - name: reference-price
     description: 二手房参考价（政府开放数据）
+  - name: sources
+    description: 数据源与采集合规清单
 paths:
   /api/v1/admin/agent/batch:
     post:
@@ -318,6 +322,46 @@ paths:
                 $ref: '#/components/schemas/ApiResultMapStringObject'
       security:
         - bearerAuth: []
+  /api/v1/admin/crawl/audits:
+    get:
+      tags:
+        - admin-crawl
+      summary: 查看最近采集审计
+      description: 记录来源、策略、robots 结果、HTTP 状态与耗时。
+      parameters:
+        - name: limit
+          in: query
+          required: false
+          schema:
+            type: integer
+            format: int32
+            default: 20
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiResultListMapStringObject'
+  /api/v1/admin/crawl/robots:
+    get:
+      tags:
+        - admin-crawl
+      summary: 检查 URL 的 robots 合规性
+      description: 仅接受 https 白名单域名；不会抓取业务正文。
+      parameters:
+        - name: url
+          in: query
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiResultMapStringObject'
   /api/v1/admin/feedback:
     get:
       tags:
@@ -1274,6 +1318,19 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ApiResultMapStringObject'
+  /api/v1/sources:
+    get:
+      tags:
+        - sources
+      summary: 数据源清单
+      description: 返回启用的数据源、许可、存储策略、采集策略及最近审计汇总。
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiResultMapStringObject'
   /api/v1/stats:
     get:
       tags:
@@ -1398,22 +1455,36 @@ components:
       type: object
       properties:
         contact:
+          maxLength: 128
+          minLength: 0
           type: string
         description:
           maxLength: 1000
           minLength: 0
           type: string
         field:
+          maxLength: 32
+          minLength: 0
           type: string
         newValue:
+          maxLength: 255
+          minLength: 0
           type: string
         poiId:
+          maxLength: 64
+          minLength: 0
           type: string
         poiName:
+          maxLength: 128
+          minLength: 0
           type: string
         poiType:
+          maxLength: 16
+          minLength: 0
           type: string
         type:
+          maxLength: 16
+          minLength: 0
           type: string
     GovernmentImportRequest:
       type: object

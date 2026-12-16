@@ -4,6 +4,7 @@ import { useRouter } from 'vue-router'
 
 import { buildStats, loadPois, statsFromServer, type Stats } from '@/api/pois'
 import { fetchHotspots, type Hotspots } from '@/api/server'
+import { fetchSources, type SourcesPayload } from '@/api/sources'
 import {
   clearRecentQueries,
   listRecentQueries,
@@ -17,6 +18,7 @@ const router = useRouter()
 const stats = ref<Stats | null>(null)
 /** 查询热点：query_log 聚合结果 */
 const hotspots = ref<Hotspots | null>(null)
+const sources = ref<SourcesPayload | null>(null)
 const loading = ref(true)
 
 const keyword = ref('')
@@ -31,6 +33,7 @@ onMounted(async () => {
   recentQueries.value = listRecentQueries()
   // 后端在线用后端聚合（SQL GROUP BY），否则用本地统计兜底
   hotspots.value = await fetchHotspots().catch(() => null)
+  sources.value = await fetchSources().catch(() => null)
   const remote = await statsFromServer()
   stats.value = remote ?? buildStats(await loadPois())
   loading.value = false
@@ -54,6 +57,18 @@ const maxDistrict = computed(() =>
   Math.max(1, ...byDistrict.value.map((row) => Math.max(row.bank, row.community))),
 )
 const hotBrands = computed(() => stats.value?.brands.slice(0, 6) ?? [])
+const typeLabel: Record<string, string> = {
+  open_data: '政府/开放数据',
+  official_site: '银行官网',
+  commercial_api: '高德实时接口',
+  commercial_tile: 'Esri 底图',
+  user: '用户反馈',
+}
+const policyLabel: Record<string, string> = {
+  storable: '可入库（L1）',
+  display_only: '仅实时展示（L2）',
+  none: '不存储',
+}
 
 function submitSearch(): void {
   const term = keyword.value.trim()
@@ -337,6 +352,53 @@ function onClearRecent(): void {
         </ul>
         <p class="mt-3 text-[10px] leading-relaxed text-ink-400">
           搜索热度会进入后台的采集优先级，热门区域会优先更新。
+        </p>
+      </section>
+
+      <!-- 数据源与采集合规：多源分层、许可、限速与审计 -->
+      <section class="rounded-card border border-line bg-surface p-5 shadow-card lg:col-span-2">
+        <div class="mb-3 flex flex-wrap items-center justify-between gap-2">
+          <h2 class="text-sm font-semibold text-ink-900">数据源与采集合规</h2>
+          <span class="text-[11px] text-ink-400">
+            {{ sources?.total ?? 0 }} 个来源 · {{ sources?.categoryCount ?? 0 }} 类 · 审计
+            {{ sources?.audit.total ?? 0 }} 次（拒绝 {{ sources?.audit.blocked ?? 0 }}）
+          </span>
+        </div>
+        <div v-if="sources" class="flex flex-wrap gap-2">
+          <span
+            v-for="(count, type) in sources.byType"
+            :key="type"
+            class="rounded-full bg-surface-soft px-2.5 py-1 text-[11px] text-ink-600"
+          >
+            {{ typeLabel[type] ?? type }} · {{ count }}
+          </span>
+        </div>
+        <ul v-else-if="loading" class="space-y-2">
+          <li class="h-5 animate-pulse rounded bg-surface-soft" />
+          <li class="h-5 animate-pulse rounded bg-surface-soft" />
+        </ul>
+        <p v-else class="text-[11px] text-ink-400">后端在线后可查看数据源清单与采集审计。</p>
+        <div v-if="sources" class="mt-3 grid gap-2 sm:grid-cols-2">
+          <div
+            v-for="row in sources.sources.slice(0, 8)"
+            :key="row.code"
+            class="rounded-lg border border-line/70 px-3 py-2"
+          >
+            <div class="flex items-center justify-between gap-2">
+              <span class="truncate text-xs font-medium text-ink-700">{{ row.name }}</span>
+              <span class="shrink-0 text-[10px] text-ink-400">
+                {{ policyLabel[row.storagePolicy] ?? row.storagePolicy }}
+              </span>
+            </div>
+            <p class="mt-1 truncate text-[10px] text-ink-400">
+              {{ row.license || '许可待核实' }} · {{ row.crawlPolicy }} · ≤{{ row.rateLimitQps }}
+              QPS
+            </p>
+          </div>
+        </div>
+        <p class="mt-3 text-[10px] leading-relaxed text-ink-400">
+          采集遵循 https 域名白名单、robots.txt、来源限速与全量审计；高德/Esri
+          只做实时展示，不写入数据库。 公开数据源与政府开放数据按许可入库，字段缺失保持空值。
         </p>
       </section>
     </div>

@@ -84,3 +84,6 @@ __pycache__/
 
 # 录屏中间产物
 docs/demo/raw-full/
+
+# 数据库逻辑备份
+backups/

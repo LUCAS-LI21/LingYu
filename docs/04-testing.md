@@ -49,8 +49,8 @@ pnpm e2e               # Playwright（首次需 pnpm exec playwright install chr
 
 | 测试项                    | 证据编号  | 实测结果                                                            |
 | ------------------------- | --------- | ------------------------------------------------------------------- |
-| 后端单元测试              | E03       | 51 / 51 通过，BUILD SUCCESS                                         |
-| 前端 lint / format / type | E04       | 0 error（242 warnings），Prettier 与 vue-tsc 通过                   |
+| 后端单元测试              | E03       | 57 / 57 通过（合规/多活改造后；E03 旧截图待重录）                   |
+| 前端 lint / format / type | E04       | 0 error（246 warnings），Prettier 与 vue-tsc 通过                   |
 | 前端单元测试              | E04       | 114 / 114 通过（16 个测试文件）                                     |
 | Playwright 端到端         | E04       | 48 passed / 12 skipped / 0 failed                                   |
 | 反馈闭环                  | E08 / E09 | `FB20261210-0229`：提交 → 采纳 → 版本 #5275 → 前台更新 → 重抓 #599  |

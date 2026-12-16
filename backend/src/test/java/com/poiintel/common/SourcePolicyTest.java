@@ -13,6 +13,7 @@ class SourcePolicyTest {
         assertTrue(SourcePolicy.allowed("https://www.hxb.com.cn/branch/1.shtml"));
         assertTrue(SourcePolicy.allowed("https://zjj.sz.gov.cn/attachment/1.pdf"));
         assertTrue(SourcePolicy.allowed("https://www.openstreetmap.org/node/1"));
+        assertTrue(SourcePolicy.allowed("https://overpass-api.de/api/interpreter"));
     }
 
     @Test

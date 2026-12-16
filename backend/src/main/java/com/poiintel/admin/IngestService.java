@@ -30,6 +30,8 @@ import org.springframework.transaction.support.TransactionTemplate;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.poiintel.common.CrawlAuditService;
+import com.poiintel.common.SourcePolicy;
 import com.poiintel.poi.Districts;
 
 import jakarta.annotation.PostConstruct;
@@ -57,6 +59,7 @@ public class IngestService {
     private final JdbcTemplate jdbcTemplate;
     private final ObjectMapper objectMapper;
     private final PlatformTransactionManager transactionManager;
+    private final CrawlAuditService crawlAudit;
 
     /** 每段写库单独短事务；网络抓取在事务外，避免长事务锁表 */
     private TransactionTemplate transactionTemplate;
@@ -69,11 +72,16 @@ public class IngestService {
     @Value("${app.ingest.proxy:}")
     private String proxy;
 
-    @Value("${app.ingest.user-agent:poi-intel-demo/0.1}")
+    @Value("${app.ingest.user-agent:LingYuBot/1.0 (+https://lucas-li21.github.io/LingYu/)}")
     private String userAgent;
 
     @Value("${app.ingest.endpoints:https://overpass-api.de/api/interpreter}")
     private String endpoints;
+
+    @Value("${app.ingest.min-interval-ms:1200}")
+    private long minIntervalMs;
+
+    private final Map<String, Long> lastRequestAt = new java.util.concurrent.ConcurrentHashMap<>();
 
     /** 创建任务；synchronized + 运行中检查避免并发采集，多实例需 DB 级锁。 */
     public synchronized long createJob(String triggerType, double south, double west, double north, double east) {
@@ -429,6 +437,15 @@ public class IngestService {
                 if (url.isEmpty()) {
                     continue;
                 }
+                if (!SourcePolicy.allowed(url)) {
+                    last = new IllegalStateException("来源不在允许列表：" + SourcePolicy.hostOf(url));
+                    crawlAudit.record("osm_overpass", url, "POST", "api_policy", false,
+                            null, null, null, 0, SourcePolicy.rejectReason(url));
+                    continue;
+                }
+                String host = SourcePolicy.hostOf(url);
+                throttle(host);
+                long started = System.currentTimeMillis();
                 try {
                     HttpRequest request = HttpRequest.newBuilder(URI.create(url))
                             .header("User-Agent", userAgent)
@@ -441,6 +458,10 @@ public class IngestService {
                             .sendAsync(request, HttpResponse.BodyHandlers.ofString())
                             .orTimeout(timeout.toSeconds() + 15, TimeUnit.SECONDS)
                             .join();
+                    long elapsed = System.currentTimeMillis() - started;
+                    crawlAudit.record("osm_overpass", url, "POST", "api_policy", true,
+                            null, null, response.statusCode(), elapsed,
+                            response.statusCode() == 200 ? null : "HTTP " + response.statusCode());
                     if (response.statusCode() == 200) {
                         return objectMapper.readTree(response.body());
                     }
@@ -450,12 +471,9 @@ public class IngestService {
                             ? ex.getCause()
                             : ex;
                     last = cause instanceof RuntimeException re ? re : new IllegalStateException(cause);
-                }
-                try {
-                    Thread.sleep(1200);
-                } catch (InterruptedException ie) {
-                    Thread.currentThread().interrupt();
-                    throw last == null ? new IllegalStateException("抓取被中断") : last;
+                    crawlAudit.record("osm_overpass", url, "POST", "api_policy", true,
+                            null, null, null, System.currentTimeMillis() - started,
+                            ex.getClass().getSimpleName());
                 }
             }
             if (round == 1) {
@@ -468,6 +486,23 @@ public class IngestService {
             }
         }
         throw last == null ? new IllegalStateException("没有可用的 Overpass 端点") : last;
+    }
+
+    /** 按 host 最小间隔限速，避免对单个公共实例连续施压。 */
+    private void throttle(String host) {
+        long now = System.currentTimeMillis();
+        Long last = lastRequestAt.get(host);
+        if (last != null) {
+            long wait = minIntervalMs - (now - last);
+            if (wait > 0) {
+                try {
+                    Thread.sleep(wait);
+                } catch (InterruptedException ie) {
+                    Thread.currentThread().interrupt();
+                }
+            }
+        }
+        lastRequestAt.put(host, System.currentTimeMillis());
     }
 
     private HttpClient buildClient() {

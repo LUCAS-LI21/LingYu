@@ -57,6 +57,8 @@ management:
       application: poi-intel
 
 app:
+  # 多实例由 compose 注入，用于响应头验证负载均衡
+  instance-id: ${INSTANCE_ID:backend}
   rate-limit:
     # 匿名 AI 查询：单实例、按来源 IP、分钟窗口
     ai-query-per-minute: ${AI_QUERY_PER_MINUTE:10}
@@ -68,10 +70,13 @@ app:
     ttl-minutes: 720
     operator-username: ${OPERATOR_USERNAME:operator}
     operator-password: ${OPERATOR_PASSWORD:operator123}
+  crawl:
+    user-agent: '${CRAWL_USER_AGENT:LingYuBot/1.0 (+https://lucas-li21.github.io/LingYu/)}'
   ingest:
     # Java 直连 Overpass 会被 502，必须走本机代理；留空则直连
     proxy: ${HTTP_PROXY:}
-    user-agent: poi-intel-demo/0.1 (academic demo; contact poi-intel@example.com)
+    user-agent: LingYuBot/1.0 (+https://lucas-li21.github.io/LingYu/)
+    min-interval-ms: ${INGEST_MIN_INTERVAL_MS:1200}
     endpoints: https://overpass-api.de/api/interpreter,https://overpass.kumi.systems/api/interpreter,https://overpass.private.coffee/api/interpreter
     # 定时抓取：默认 30 分钟一次，启动后 2 分钟首跑
     enabled: true
