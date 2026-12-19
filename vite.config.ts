@@ -4,8 +4,6 @@ import { defineConfig, loadEnv } from 'vite'
 import vue from '@vitejs/plugin-vue'
 import AutoImport from 'unplugin-auto-import/vite'
 import Components from 'unplugin-vue-components/vite'
-import Icons from 'unplugin-icons/vite'
-import IconsResolver from 'unplugin-icons/resolver'
 import vueDevTools from 'vite-plugin-vue-devtools'
 import { visualizer } from 'rollup-plugin-visualizer'
 
@@ -27,13 +25,11 @@ export default defineConfig(({ mode }) => {
         dts: 'src/auto-imports.d.ts',
         eslintrc: { enabled: false },
       }),
-      // 组件自动注册：本地组件 + 图标（Element Plus 已移除：全库 0 引用）
+      // 组件自动注册：本地组件
       Components({
-        resolvers: [IconsResolver({ prefix: 'i', enabledCollections: ['ep'] })],
         dirs: ['src/components'],
         dts: 'src/components.d.ts',
       }),
-      Icons({ compiler: 'vue3', autoInstall: false }),
       // 开发期 Vue DevTools 面板
       mode === 'development' && vueDevTools(),
       // 包体积分析：pnpm build:analyze

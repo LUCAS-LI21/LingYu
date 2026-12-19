@@ -641,10 +641,6 @@ export async function submitFeedback(payload: FeedbackPayload): Promise<Feedback
   return record
 }
 
-export async function listFeedback(): Promise<FeedbackRecord[]> {
-  return [...feedbackStore]
-}
-
 /** 后端统计接口，失败返回 null，调用方本地兜底 */
 export async function statsFromServer(): Promise<Stats | null> {
   if (demoDataMode) {
@@ -692,22 +688,6 @@ export async function nearbyFromServer(
     return await fetchNearbyRemote(poi.lng, poi.lat, radius, branchType)
   } catch {
     return null
-  }
-}
-
-/**
- * L2 实时层（ADR-0001）：仅展示、不落库；无 Key 时降级为本地库数据。
- */
-export interface LiveResult {
-  enabled: boolean
-  reason?: string
-  items?: Array<{ name: string; address: string; lng: number; lat: number; distance: number }>
-}
-
-export async function liveNearby(): Promise<LiveResult> {
-  return {
-    enabled: false,
-    reason: '未配置高德 Key：实时层已降级，当前仅展示本地库数据（符合 L2 仅展示约束）',
   }
 }
 
